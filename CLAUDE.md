@@ -23,7 +23,7 @@ This app belongs to X-Risk Books, LLC. Its name in production is `ryap`.
 
 ## Hand-off
 
-Written on DESKTOP-NLMIRI5 on 2026-12-14.
+Written on DESKTOP-NLMIRI5 on 2026-12-14, after the email redesign.
 
 **Done:** ryouapirate.com runs in production on app-prod, moved off Azure on 2026-12-13.
 - The repo is in the xriskbooks organization. `main` requires a PR and the `test` check, and every push to `main` deploys.
@@ -35,6 +35,10 @@ Written on DESKTOP-NLMIRI5 on 2026-12-14.
 - The domain is registered at Cloudflare Registrar (moved from GoDaddy), auto-renewing, paid to 2029-05-01. DNS is at Cloudflare too.
 - A Cloudflare Email Routing catch-all forwards every address at the domain to Marie.
 - Peek on the crew sign-in shows the password only while held (PR #2).
+- Emails have plain and HTML parts. The HTML shows the captain beside the "R-You a pirate?" callout, with the wording on a sail that stretches to fit (PRs #3–#5).
+  - The pictures travel inside the email as `cid:` attachments from `Core/RYAP.Web/Notifications/Images`. The sail's canvas strip is a background, served from the site at `/email/sail-canvas.png`.
+  - The sail pieces were drawn from the site's `Spar` and `SailCloth` SVG and rendered to PNG with headless Edge. They're palette PNGs and the JPEGs are quality 6, so an email is about 100 KB. The SVG sources aren't in the repo.
+  - A live test on 2026-12-14 reached the inbox, not spam.
 
 **Reproduce:** `dotnet run --project Aspire/AppHost/RYAP.AppHost.csproj` runs the site locally with Mailpit and Seq. Run the tests as above.
 
