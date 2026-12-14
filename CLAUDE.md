@@ -34,8 +34,8 @@ Written on DESKTOP-NLMIRI5 on 2026-12-14, after the email redesign and a docs an
 - The domain is registered at Cloudflare Registrar (moved from GoDaddy), auto-renewing, paid to 2029-05-01. DNS is at Cloudflare too.
 - A Cloudflare Email Routing catch-all forwards every address at the domain to Marie.
 - Peek on the crew sign-in shows the password only while held (PR #2).
-- Emails have plain and HTML parts. The HTML shows the captain beside the "R-You a pirate?" callout, with the wording on a sail that stretches to fit (PRs #3–#6 and #8).
-  - The pictures travel inside the email as `cid:` attachments from `Core/RYAP.Web/Notifications/Images`. None is a background, because Outlook and several phone apps never draw those: the middle is plain canvas, with a batten picture between paragraphs.
+- Emails have plain and HTML parts. The HTML shows the captain beside the "R-You a pirate?" callout, with the wording on a sail that stretches to fit (PRs #3–#6, #8 and #9).
+  - The pictures travel inside the email as `cid:` attachments from `Core/RYAP.Web/Notifications/Images`. The faint, evenly spaced battens are a background from the site (`/email/sail-canvas.png`); Outlook and several phone apps never draw backgrounds, and there the sail is plain canvas, which the flat sail ends still meet.
   - The sail pieces were drawn from the site's `Spar` and `SailCloth` SVG and rendered to PNG with headless Edge. They're palette PNGs and the JPEGs are quality 6, so an email is about 100 KB. The SVG sources aren't in the repo.
   - Live Contact page tests on 2026-12-14 reached the inbox, not spam.
 - The workflows use Node 24 actions (checkout v7, setup-dotnet v6), with no deprecation warnings (PR #6).

@@ -5,7 +5,6 @@ namespace RYAP.UnitTests.Web;
 public sealed class EmailLayoutTests
 {
     private const string Body = "<p>Ahoy, crew!</p>";
-    private const string TwoParagraphs = "<div><p>Ahoy, crew!</p>\n<p>Fair winds.</p>\n</div>";
     private const string Subject = "A message in a bottle from Anne <Bonny>";
     private static readonly Uri Site = new("https://ryouapirate.test/");
 
@@ -27,23 +26,21 @@ public sealed class EmailLayoutTests
     }
 
     [Fact]
-    public void Wrap_PutsABattenBetweenParagraphsButNotAtTheEnds()
+    public void Wrap_LaysTheBattensBehindTheWordingFromTheSite()
     {
-        var html = EmailLayout.Wrap(TwoParagraphs, Subject, Site);
+        var html = EmailLayout.Wrap(Body, Subject, Site);
 
-        var batten = $"cid:{EmailLayout.BattenId}";
-        html.Split(batten).Length.ShouldBe(2);
-        html.IndexOf("Ahoy", StringComparison.Ordinal).ShouldBeLessThan(html.IndexOf(batten, StringComparison.Ordinal));
-        html.IndexOf(batten, StringComparison.Ordinal).ShouldBeLessThan(html.IndexOf("Fair winds", StringComparison.Ordinal));
+        html.ShouldContain("background=\"https://ryouapirate.test/email/sail-canvas.png\"");
+        html.ShouldContain("background-image:url('https://ryouapirate.test/email/sail-canvas.png');background-repeat:repeat-y");
     }
 
     [Fact]
-    public void Wrap_UsesNoBackgroundPictures()
+    public void Wrap_LeavesPlainCanvasWithoutASite()
     {
-        var html = EmailLayout.Wrap(TwoParagraphs, Subject, Site);
+        var html = EmailLayout.Wrap(Body, Subject, siteUrl: null);
 
-        html.ShouldNotContain("background=");
-        html.ShouldNotContain("url(");
+        html.ShouldNotContain("sail-canvas.png");
+        html.ShouldContain("background-color:#fff8e9");
     }
 
     [Fact]
@@ -74,11 +71,11 @@ public sealed class EmailLayoutTests
     [Fact]
     public void Images_CarryEveryPictureTheLayoutShows()
     {
-        var html = EmailLayout.Wrap(TwoParagraphs, Subject, Site);
+        var html = EmailLayout.Wrap(Body, Subject, Site);
 
         EmailLayout.Images.Select(i => i.ContentId).ShouldBe(
-            [EmailLayout.CaptainId, EmailLayout.TitleId, EmailLayout.SailTopId, EmailLayout.BattenId, EmailLayout.SailBottomId]);
-        EmailLayout.Images.ShouldAllBe(i => i.Content.Length > 100 && html.Contains($"cid:{i.ContentId}"));
+            [EmailLayout.CaptainId, EmailLayout.TitleId, EmailLayout.SailTopId, EmailLayout.SailBottomId]);
+        EmailLayout.Images.ShouldAllBe(i => i.Content.Length > 1000 && html.Contains($"cid:{i.ContentId}"));
     }
 
     [Fact]
