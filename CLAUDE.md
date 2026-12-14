@@ -23,22 +23,23 @@ This app belongs to X-Risk Books, LLC. Its name in production is `ryap`.
 
 ## Hand-off
 
-Written on DESKTOP-NLMIRI5 on 2026-12-14, after the email redesign.
+Written on DESKTOP-NLMIRI5 on 2026-12-14, after the email redesign and a docs and leftovers sweep.
 
 **Done:** ryouapirate.com runs in production on app-prod, moved off Azure on 2026-12-13.
-- The repo is in the xriskbooks organization. `main` requires a PR and the `test` check, and every push to `main` deploys.
-- Caddy serves the site on 127.0.0.1:8102, and `www` redirects to the bare domain.
-- Both crew passwords are set; `/srv/ryap/set-crew-password.sh` changes one without showing it.
-- The site sends email through Resend; a live Contact page test reached the inbox, not spam.
+- The repo is in the xriskbooks organization. `main` requires a PR and the `test` check, and every push to `main` deploys. The deploy fails if `https://ryouapirate.com/alive` doesn't answer afterwards.
+- Caddy serves the site on 127.0.0.1:8102 (the port is published in the override file), and `www` redirects to the bare domain. `deploy/Caddyfile.example` copies production's site.
+- Both crew passwords are set; `/srv/ryap/set-crew-password.sh` (a copy is in `deploy/`) changes one without showing it.
 - Nightly backups go to Spaces bucket `xrb-ryap-prod` at 07:00 UTC; the first landed on 2026-12-14.
 - A DigitalOcean uptime check watches `/alive`.
 - The domain is registered at Cloudflare Registrar (moved from GoDaddy), auto-renewing, paid to 2029-05-01. DNS is at Cloudflare too.
 - A Cloudflare Email Routing catch-all forwards every address at the domain to Marie.
 - Peek on the crew sign-in shows the password only while held (PR #2).
-- Emails have plain and HTML parts. The HTML shows the captain beside the "R-You a pirate?" callout, with the wording on a sail that stretches to fit (PRs #3–#5).
+- Emails have plain and HTML parts. The HTML shows the captain beside the "R-You a pirate?" callout, with the wording on a sail that stretches to fit (PRs #3–#6).
   - The pictures travel inside the email as `cid:` attachments from `Core/RYAP.Web/Notifications/Images`. The sail's canvas strip is a background, served from the site at `/email/sail-canvas.png`.
   - The sail pieces were drawn from the site's `Spar` and `SailCloth` SVG and rendered to PNG with headless Edge. They're palette PNGs and the JPEGs are quality 6, so an email is about 100 KB. The SVG sources aren't in the repo.
-  - A live test on 2026-12-14 reached the inbox, not spam.
+  - Live Contact page tests on 2026-12-14 reached the inbox, not spam.
+- The workflows use Node 24 actions (checkout v7, setup-dotnet v6), with no deprecation warnings (PR #6).
+- The docs were checked against the code, and unused leftovers dropped (PR #7).
 
 **Reproduce:** `dotnet run --project Aspire/AppHost/RYAP.AppHost.csproj` runs the site locally with Mailpit and Seq. Run the tests as above.
 
@@ -48,5 +49,11 @@ Written on DESKTOP-NLMIRI5 on 2026-12-14, after the email redesign.
 
 **Outstanding:**
 - Louis gives Marie her password.
-- Optional: the Blazor warning about sections across render modes, and the deprecated action versions in the workflows.
 - Azure goes when Louis deletes it, once his other apps are off it. Nothing of RYAP's still uses it.
+- Louis's call, from the docs sweep:
+  - The Privacy, Cookies and Terms sheets are in plain English, against the pirate-speak rule. They may be better left plain.
+  - Real names in the public repo: the 2016 tellers in `Core/RYAP.Data/Scripts/0002_SeedJokes.sql` (it has run, so it can't change), and Marie's full name in the README, footer, About, Privacy and Terms (all shown on the live site anyway). `deploy/INFRA-BRIEF.md`, now deleted, held a real email address that stays in git history.
+  - `AuthorStatus.Blacklisted` blocks a teller, but nothing in the app sets it; only a hand edit of the database can. Keep it, or drop it with a new script.
+  - `docs/design/` (the mock-up and Marie's caricature) and `tools/slice-ship-art.cs` aren't used by the build. They're the source art, so they were kept.
+- Optional: the Blazor warning about sections across render modes.
+- Not yet tried live with the new email layout: the new-joke, confirm, thank-you and decision emails. The integration tests cover them, and they share the Contact email's layout.
