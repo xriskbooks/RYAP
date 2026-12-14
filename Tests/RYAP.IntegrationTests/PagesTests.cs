@@ -77,6 +77,7 @@ public sealed class PagesTests : IAsyncLifetime
         var html = await client.GetStringAsync("/crew/login", Token);
 
         html.ShouldContain("data-reveal=\"password\"");
+        html.ShouldContain("aria-pressed=\"false\"");
         html.ShouldContain("site.js");
     }
 

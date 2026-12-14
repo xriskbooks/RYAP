@@ -27,7 +27,8 @@
             <span class="password-box">
                 <InputText id="password" type="password" @bind-Value="Form!.Password" autocomplete="current-password" />
                 <button type="button" class="reveal" data-reveal="password" aria-controls="password"
-                        aria-label="Peek at the password">Peek</button>
+                        aria-pressed="false" aria-label="Hold to peek at the password"
+                        title="Hold down to see yer password">Peek</button>
             </span>
             <ValidationMessage For="() => Form!.Password" />
         </div>
