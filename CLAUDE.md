@@ -20,3 +20,29 @@ This app belongs to X-Risk Books, LLC. Its name in production is `ryap`.
 - Every user-facing word is in pirate speak ("yer", "ye", "matey", dropped g's).
 - Tests run at low priority, one project and one thread at a time:
   `nice -n 10 dotnet test --project Tests/RYAP.UnitTests --max-threads 1`, then the same for `Tests/RYAP.IntegrationTests`.
+
+## Hand-off
+
+Written on DESKTOP-NLMIRI5 on 2026-12-14.
+
+**Done:** ryouapirate.com runs in production on app-prod, moved off Azure on 2026-12-13.
+- The repo is in the xriskbooks organization. `main` requires a PR and the `test` check, and every push to `main` deploys.
+- Caddy serves the site on 127.0.0.1:8102, and `www` redirects to the bare domain.
+- Both crew passwords are set; `/srv/ryap/set-crew-password.sh` changes one without showing it.
+- The site sends email through Resend; a live Contact page test reached the inbox, not spam.
+- Nightly backups go to Spaces bucket `xrb-ryap-prod` at 07:00 UTC; the first landed on 2026-12-14.
+- A DigitalOcean uptime check watches `/alive`.
+- The domain is registered at Cloudflare Registrar (moved from GoDaddy), auto-renewing, paid to 2029-05-01. DNS is at Cloudflare too.
+- A Cloudflare Email Routing catch-all forwards every address at the domain to Marie.
+- Peek on the crew sign-in shows the password only while held (PR #2).
+
+**Reproduce:** `dotnet run --project Aspire/AppHost/RYAP.AppHost.csproj` runs the site locally with Mailpit and Seq. Run the tests as above.
+
+**Branches not merged:** none.
+
+**Local data:** the local SQLite database doesn't travel; production's is backed up nightly to `xrb-ryap-prod`.
+
+**Outstanding:**
+- Louis gives Marie her password.
+- Optional: the Blazor warning about sections across render modes, and the deprecated action versions in the workflows.
+- Azure goes when Louis deletes it, once his other apps are off it. Nothing of RYAP's still uses it.
