@@ -81,15 +81,6 @@ public sealed class PagesTests : IAsyncLifetime
         html.ShouldContain("site.js");
     }
 
-    [Fact]
-    public async Task EmailSailCanvas_IsServedForMailAppsToFetch()
-    {
-        using var response = await client.GetAsync($"/{RYAP.Web.Notifications.EmailLayout.CanvasPath}", Token);
-
-        response.StatusCode.ShouldBe(System.Net.HttpStatusCode.OK);
-        response.Content.Headers.ContentType?.MediaType.ShouldBe("image/png");
-    }
-
     [Theory]
     [InlineData("/Home/Index", "/")]
     [InlineData("/Home", "/")]

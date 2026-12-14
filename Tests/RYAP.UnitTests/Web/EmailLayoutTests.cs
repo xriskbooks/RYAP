@@ -5,6 +5,7 @@ namespace RYAP.UnitTests.Web;
 public sealed class EmailLayoutTests
 {
     private const string Body = "<p>Ahoy, crew!</p>";
+    private const string TwoParagraphs = "<div><p>Ahoy, crew!</p>\n<p>Fair winds.</p>\n</div>";
     private const string Subject = "A message in a bottle from Anne <Bonny>";
     private static readonly Uri Site = new("https://ryouapirate.test/");
 
@@ -18,7 +19,7 @@ public sealed class EmailLayoutTests
             $"cid:{EmailLayout.CaptainId}",
             $"cid:{EmailLayout.TitleId}",
             $"cid:{EmailLayout.SailTopId}",
-            Body,
+            "Ahoy, crew!",
             $"cid:{EmailLayout.SailBottomId}"
         }.Select(part => html.IndexOf(part, StringComparison.Ordinal)).ToList();
         order.ShouldAllBe(i => i >= 0);
@@ -26,12 +27,23 @@ public sealed class EmailLayoutTests
     }
 
     [Fact]
-    public void Wrap_StretchesTheSailWithCanvasFromTheSite()
+    public void Wrap_PutsABattenBetweenParagraphsButNotAtTheEnds()
     {
-        var html = EmailLayout.Wrap(Body, Subject, Site);
+        var html = EmailLayout.Wrap(TwoParagraphs, Subject, Site);
 
-        html.ShouldContain("background=\"https://ryouapirate.test/email/sail-canvas.png\"");
-        html.ShouldContain("url('https://ryouapirate.test/email/sail-canvas.png') repeat-y");
+        var batten = $"cid:{EmailLayout.BattenId}";
+        html.Split(batten).Length.ShouldBe(2);
+        html.IndexOf("Ahoy", StringComparison.Ordinal).ShouldBeLessThan(html.IndexOf(batten, StringComparison.Ordinal));
+        html.IndexOf(batten, StringComparison.Ordinal).ShouldBeLessThan(html.IndexOf("Fair winds", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Wrap_UsesNoBackgroundPictures()
+    {
+        var html = EmailLayout.Wrap(TwoParagraphs, Subject, Site);
+
+        html.ShouldNotContain("background=");
+        html.ShouldNotContain("url(");
     }
 
     [Fact]
@@ -43,13 +55,12 @@ public sealed class EmailLayoutTests
     }
 
     [Fact]
-    public void Wrap_UsesPlainCanvasAndNoLinkWithoutASite()
+    public void Wrap_LeavesTheTitleUnlinkedWithoutASite()
     {
         var html = EmailLayout.Wrap(Body, Subject, siteUrl: null);
 
         html.ShouldNotContain("<a href=");
-        html.ShouldNotContain("sail-canvas.png");
-        html.ShouldContain(Body);
+        html.ShouldContain("Ahoy, crew!");
     }
 
     [Fact]
@@ -63,11 +74,11 @@ public sealed class EmailLayoutTests
     [Fact]
     public void Images_CarryEveryPictureTheLayoutShows()
     {
-        var html = EmailLayout.Wrap(Body, Subject, Site);
+        var html = EmailLayout.Wrap(TwoParagraphs, Subject, Site);
 
         EmailLayout.Images.Select(i => i.ContentId).ShouldBe(
-            [EmailLayout.CaptainId, EmailLayout.TitleId, EmailLayout.SailTopId, EmailLayout.SailBottomId]);
-        EmailLayout.Images.ShouldAllBe(i => i.Content.Length > 1000 && html.Contains($"cid:{i.ContentId}"));
+            [EmailLayout.CaptainId, EmailLayout.TitleId, EmailLayout.SailTopId, EmailLayout.BattenId, EmailLayout.SailBottomId]);
+        EmailLayout.Images.ShouldAllBe(i => i.Content.Length > 100 && html.Contains($"cid:{i.ContentId}"));
     }
 
     [Fact]
