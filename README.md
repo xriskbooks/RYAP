@@ -92,10 +92,12 @@ Emails go out once `Notifications:From`, `Notifications:SiteUrl` and a way to se
 `Notifications:ResendApiKey` in production, or Mailpit locally.
 
 Every email has a plain part and an HTML part dressed like the site: the captain hollering
-"R-You a pirate?", and the wording on a sail between its yard and boom, with a batten between
-paragraphs (`Core/RYAP.Web/Notifications/EmailLayout.cs`). Every picture travels inside the email
-from `Notifications/Images`, and none is a background, since many mail apps never draw those. The
-sail's middle is plain canvas with inked edges, so it stretches to fit the wording.
+"R-You a pirate?", and the wording on a sail between its yard and boom
+(`Core/RYAP.Web/Notifications/EmailLayout.cs`). The pictures travel inside the email from
+`Notifications/Images`. The sail's middle is canvas with inked edges that stretches to fit the
+wording, with faint battens repeating behind it: a background that mail apps fetch from
+`{SiteUrl}email/sail-canvas.png`. Outlook and several phone apps never draw backgrounds; there
+the sail is plain canvas.
 
 ### Database changes
 

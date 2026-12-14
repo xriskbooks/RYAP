@@ -65,9 +65,9 @@ public sealed class ContactEndpointsTests : IAsyncLifetime
 
         var email = await outbox.NextToAsync(Crew, Token);
         email.Html.ShouldContain(Words);
-        email.Html.ShouldNotContain("background=");
+        email.Html.ShouldContain("http://localhost/email/sail-canvas.png");
         email.Images.ShouldNotBeNull().ShouldAllBe(i => email.Html.Contains($"cid:{i.ContentId}"));
-        email.Images.Count.ShouldBe(5);
+        email.Images.Count.ShouldBe(4);
         email.Text.ShouldNotContain("cid:");
     }
 

@@ -7,14 +7,15 @@ internal sealed record InlineImage(string ContentId, string FileName, string Con
 
 /// <summary>
 /// Dresses an email's HTML part like the site: the captain hollering "R-You a pirate?", and the
-/// wording on a sail between its yard and boom, as on the ship, with a batten between paragraphs.
-/// The sail's middle is plain canvas with inked edges, so it stretches to however long the
-/// wording runs.
+/// wording on a sail between its yard and boom, as on the ship. The sail's middle is canvas with
+/// inked edges, so it stretches to however long the wording runs.
 /// </summary>
 /// <remarks>
-/// Every picture travels inside the email, and none is a background: many mail apps (Outlook,
-/// several phone apps) never draw background pictures. Tables and inline styles, because that's
-/// all many mail apps understand.
+/// The pictures travel inside the email. The faint battens are the one exception: they repeat
+/// evenly behind the wording, which only a background can do, and mail apps fetch backgrounds
+/// only from the web, so they come from the site. Many mail apps (Outlook, several phone apps)
+/// never draw backgrounds; there the sail is plain canvas, which the flat ends still meet.
+/// Tables and inline styles, because that's all many mail apps understand.
 /// </remarks>
 internal static class EmailLayout
 {
@@ -22,7 +23,9 @@ internal static class EmailLayout
     public const string CaptainId = "ryap-captain";
     public const string SailTopId = "ryap-sail-top";
     public const string SailBottomId = "ryap-sail-bottom";
-    public const string BattenId = "ryap-batten";
+
+    /// <summary>The sail's faint battens, a strip that repeats down it, on the site.</summary>
+    public const string CanvasPath = "email/sail-canvas.png";
 
     private const string Page = "#fdedcb";
     private const string Canvas = "#fff8e9";
@@ -37,16 +40,12 @@ internal static class EmailLayout
     // A cell that holds only a picture: no line box around it, so no stray gap under it.
     private const string PictureCell = "font-size:0;line-height:0";
 
-    private const string Batten =
-        $"""<img src="cid:{BattenId}" width="476" alt="" style="display:block;width:100%;height:auto;border:0">""";
-
     /// <summary>The pictures every email carries.</summary>
     public static IReadOnlyList<InlineImage> Images { get; } =
     [
         Load(CaptainId, "captain.jpg", "image/jpeg"),
         Load(TitleId, "title.jpg", "image/jpeg"),
         Load(SailTopId, "sail-top.png", "image/png"),
-        Load(BattenId, "batten.png", "image/png"),
         Load(SailBottomId, "sail-bottom.png", "image/png")
     ];
 
@@ -60,6 +59,13 @@ internal static class EmailLayout
 
         if (siteUrl is not null)
             title = $"""<a href="{WebUtility.HtmlEncode(siteUrl.AbsoluteUri)}">{title}</a>""";
+
+        // Longhand, so a mail app that balks at one part (the size, say) still keeps the rest.
+        var battens = siteUrl is null ? null : WebUtility.HtmlEncode(new Uri(siteUrl, CanvasPath).AbsoluteUri);
+        var battensAttribute = battens is null ? "" : $""" background="{battens}" """.TrimEnd();
+        var battensStyle = battens is null
+            ? ""
+            : $"background-image:url('{battens}');background-repeat:repeat-y;background-position:center top;background-size:100% auto;";
 
         return $"""
             <!DOCTYPE html>
@@ -86,7 +92,7 @@ internal static class EmailLayout
             <tr><td>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed"><tr>
             <td width="{Gap}" style="width:{Gap};{PictureCell}">&nbsp;</td>
-            <td bgcolor="{Canvas}" style="background:{Canvas};border-left:2px solid {Ink};border-right:2px solid {Ink};padding:2px 0 8px">{OnTheSail(body)}</td>
+            <td bgcolor="{Canvas}"{battensAttribute} style="background-color:{Canvas};{battensStyle}border-left:2px solid {Ink};border-right:2px solid {Ink};padding:8px 28px 14px">{body}</td>
             <td width="{Gap}" style="width:{Gap};{PictureCell}">&nbsp;</td>
             </tr></table>
             </td></tr>
@@ -99,17 +105,6 @@ internal static class EmailLayout
             </html>
             """;
     }
-
-    /// <summary>
-    /// The wording laid on the sail: a batten between paragraphs, reaching across the sail, so
-    /// the paragraphs carry the cloth's margins themselves. Markdig writes each paragraph as a
-    /// bare <c>&lt;p&gt;</c>, one after another on its own line.
-    /// </summary>
-    private static string OnTheSail(string body) => body
-        .Replace("</p>\n<p>", $"</p>\n{Batten}\n<p>", StringComparison.Ordinal)
-        .Replace("<p>", """<p style="margin:0;padding:10px 28px">""", StringComparison.Ordinal)
-        .Replace("<ul>", """<ul style="margin:0;padding:6px 28px 6px 52px">""", StringComparison.Ordinal)
-        .Replace("<ol>", """<ol style="margin:0;padding:6px 28px 6px 52px">""", StringComparison.Ordinal);
 
     private static InlineImage Load(string contentId, string fileName, string contentType)
     {
