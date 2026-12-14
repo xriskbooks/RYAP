@@ -15,7 +15,7 @@ one at a time on a ship's sail. Rebuilt in 2026 on .NET 11 from the 2016 ASP.NET
 | `Core/RYAP.Web.Client` | The Blazor WebAssembly home page: the joke deck, and the sheets (About, Contribute, the list of jokes, Help and the rest) |
 | `Aspire/AppHost` | Locally, the site with Seq and Mailpit. For production, the image and the Docker Compose file |
 | `Tests/` | Unit and integration tests (xUnit v3, Shouldly, NSubstitute), all against real SQLite files |
-| `deploy/` | Production: how it runs on app-prod, the secrets template, the Caddy site, the brief for the Infra project |
+| `deploy/` | Production: how it runs on app-prod, the secrets template and the Caddy site |
 | `.github/workflows/` | `deploy.yml` tests and deploys every push to `main`; `test.yml` tests pull requests |
 
 ## Running it
@@ -50,14 +50,15 @@ keep the scores honest:
 - A signed voter cookie that only a page view hands out. The API refuses a rating without one.
 - At most `RatingRules.MaxVotersPerNetwork` voters per joke from one network. The network is a
   keyed hash of the address, never the address itself.
-- A rate limit per address.
+- A rate limit per address (`Ratings:PermitLimit` per `Ratings:WindowMinutes`: 60 per 10 minutes).
 
 ### Contributions
 
 Jokes sent in through Contribute are saved as *Submitted* and stay hidden until the crew
 approves them. A teller whose address isn't confirmed yet first gets a link to confirm it.
 Bots meet a honeypot field and a rate limit (`Contributions:PermitLimit` per
-`Contributions:WindowMinutes`).
+`Contributions:WindowMinutes`: 5 per 10 minutes). The Contact page has its own (`Messages:*`: 3 an
+hour).
 
 ### The crew
 
@@ -69,7 +70,8 @@ quarters they:
 - reword every email the site sends, in Markdown
 
 The crew's wording is saved under `email-templates/` beside the database. Jokes can also be
-moderated from the command line (`dotnet RYAP.Web.dll jokes list | approve <id> | reject <id>`).
+moderated from the command line (`dotnet RYAP.Web.dll jokes list | approve <id> | reject <id>`),
+which never emails the teller.
 
 ```text
 Crew__Members__0__UserName=<email address>
@@ -84,10 +86,17 @@ Email goes through Resend in production and Mailpit locally.
 | Who | Gets |
 |---|---|
 | Every crew member | Each new joke, with approve and reject links, and each Contact message, with the sender as the reply address |
-| The teller | A thank-you, and later word of the crew's decision |
+| The teller | A link to confirm their address while it isn't confirmed, a thank-you, and later word of the crew's decision |
 
 Emails go out once `Notifications:From`, `Notifications:SiteUrl` and a way to send are set:
 `Notifications:ResendApiKey` in production, or Mailpit locally.
+
+Every email has a plain part and an HTML part dressed like the site: the captain hollering
+"R-You a pirate?", and the wording on a sail between its yard and boom
+(`Core/RYAP.Web/Notifications/EmailLayout.cs`). The captain, the callout and the sail's ends travel
+inside the email from `Notifications/Images`. The sail's middle is a canvas strip that repeats to
+fit the wording; mail apps fetch it from `{SiteUrl}email/sail-canvas.png`, and without it the sail
+is plain canvas.
 
 ### Database changes
 

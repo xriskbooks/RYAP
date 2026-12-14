@@ -119,7 +119,7 @@ builder.Services.AddSingleton<VoterCookies>();
 builder.Services.AddSingleton(services =>
     NetworkFingerprint.FromKeyFile(Path.Combine(DataDirectory(services), "keys", "network.key")));
 
-// The crew: a preset roster signs in with a name and password to moderate jokes.
+// The crew: a preset roster signs in with an email address and password to moderate jokes.
 builder.Services.AddOptions<CrewOptions>().Bind(builder.Configuration.GetSection(CrewOptions.Section));
 builder.Services.AddSingleton<IPasswordHasher<CrewMember>, PasswordHasher<CrewMember>>();
 builder.Services.AddSingleton<CrewRoster>();

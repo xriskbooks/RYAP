@@ -1,7 +1,10 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using RYAP.Core.Email;
+using RYAP.Web.Notifications;
+using RYAP.Web.Tellers;
 
 namespace RYAP.Web.Components.Pages.Crew;
 
@@ -35,7 +38,6 @@ public partial class Email
         [EmailTemplates.RejectUrl] = "https://ryouapirate.com/moderate?t=sample",
         [EmailTemplates.EditUrl] = "https://ryouapirate.com/crew/jokes/76",
         [EmailTemplates.ConfirmUrl] = "https://ryouapirate.com/confirm?t=sample",
-        [EmailTemplates.LinkDays] = "14",
         [EmailTemplates.SenderName] = "Anne Bonny",
         [EmailTemplates.SenderEmail] = "anne.bonny@example.com",
         [EmailTemplates.Message] = "Ahoy! Me joke about the R-V has a typo in it.\n\nFair winds,\nAnne"
@@ -128,7 +130,17 @@ public partial class Email
     }
 
     // What's in the boxes now, saved or not.
-    private void Preview() => preview = EmailRenderer.Render(new EmailTemplate(Form?.Subject ?? "", Form?.Body ?? ""), Sample);
+    private void Preview()
+    {
+        // The confirm link and the crew's links last different times, as in the real emails.
+        var lifetime = kind == EmailKind.ConfirmEmail ? ConfirmationLinks.Lifetime : ModerationLinks.Lifetime;
+        var values = new Dictionary<string, string>(Sample)
+        {
+            [EmailTemplates.LinkDays] = lifetime.TotalDays.ToString(CultureInfo.InvariantCulture)
+        };
+
+        preview = EmailRenderer.Render(new EmailTemplate(Form?.Subject ?? "", Form?.Body ?? ""), values);
+    }
 
     private sealed class EmailForm
     {
