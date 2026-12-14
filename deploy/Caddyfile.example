@@ -1,13 +1,12 @@
-# The Caddy site for app-prod, in whatever form xriskbooks.com's site takes there.
-# Caddy gets and renews the certificates itself once DNS points both names at app-prod.
+# A copy of the site's Caddy config on app-prod, /etc/caddy/sites/ryap.caddy. The Infra project
+# owns that file and the security_headers snippet it imports; this copy is for reference.
 
+# ryap (github.com/xriskbooks/RYAP): /srv/ryap, container on 127.0.0.1:8102
 ryouapirate.com {
+	import security_headers
 	encode zstd gzip
-
-	# The container is "web" in Compose project "ryap" (ryap-web-1 on network ryap_aspire),
-	# listening on 8080. Reach it the same way as xriskbooks.com's container.
-	reverse_proxy ryap-web-1:8080 {
-		# The site only answers its own names (AllowedHosts), so the health check names one.
+	reverse_proxy 127.0.0.1:8102 {
+		# The site answers only its own names (AllowedHosts), so the health check names one.
 		health_uri /alive
 		health_headers {
 			Host ryouapirate.com
@@ -19,6 +18,8 @@ ryouapirate.com {
 	}
 }
 
+# The site's other name sends visitors to ryouapirate.com.
 www.ryouapirate.com {
+	import security_headers
 	redir https://ryouapirate.com{uri} permanent
 }

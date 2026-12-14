@@ -155,6 +155,25 @@ public sealed class CrewTests : IAsyncLifetime
     }
 
     [Theory]
+    [InlineData("confirmemail", 7)]
+    [InlineData("newjoke", 14)]
+    public async Task EmailEditor_PreviewsHowLongThatEmailsLinksLast(string kind, int days)
+    {
+        await SignInAsync(Password);
+        var editor = $"/crew/emails/{kind}";
+
+        using var response = await client.SubmitAsync(editor, await client.GetStringAsync(editor, Token), "email",
+        [
+            new("Form.Subject", "Links"),
+            new("Form.Body", "They last {{LinkDays}} days."),
+            new("Form.Go", "formatted")
+        ], Token);
+        var page = await response.EnsureSuccessStatusCode().Content.ReadAsStringAsync(Token);
+
+        page.ShouldContain($"They last {days} days.");
+    }
+
+    [Theory]
     [InlineData("/crew?show=approved&words=hide+boat", true)]
     [InlineData("/crew?show=approved&words=hide+boat&year=1999", false)]
     [InlineData("/crew?show=approved&words=hide+boat&rating=5", false)]

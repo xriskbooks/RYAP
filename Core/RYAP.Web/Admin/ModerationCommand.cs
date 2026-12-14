@@ -5,7 +5,7 @@ namespace RYAP.Web.Admin;
 
 /// <summary>
 /// Approve or reject contributed jokes from the command line, e.g. on the droplet:
-/// <c>docker exec ryap dotnet RYAP.Web.dll jokes list</c>.
+/// <c>docker compose -p ryap exec web dotnet RYAP.Web.dll jokes list</c>. It never emails the teller.
 /// </summary>
 internal static class ModerationCommand
 {

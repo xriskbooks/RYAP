@@ -2,7 +2,7 @@ namespace RYAP.Web.Backups;
 
 /// <summary>
 /// Where the nightly backup goes. Backups stay off until the bucket and its key are set
-/// (app secrets in production, never appsettings.json).
+/// (the Compose override file on app-prod, never appsettings.json).
 /// </summary>
 internal sealed class BackupOptions
 {

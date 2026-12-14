@@ -4,7 +4,7 @@ namespace RYAP.Web.Crew;
 
 /// <summary>
 /// The crew roster: the only people who can sign in, to edit and approve jokes. There's no
-/// sign-up; members are listed in configuration (app secrets in production), each signing in
+/// sign-up; members are listed in configuration (the Compose override file on app-prod), each signing in
 /// with their email address and a password hash from <c>dotnet RYAP.Web.dll crew hash</c>.
 /// New jokes and Contact page messages go to every member's address.
 /// </summary>

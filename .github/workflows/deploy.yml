@@ -72,7 +72,5 @@ jobs:
           $SSH "$COMPOSE logs --tail 50 web"
           echo "The site didn't start within two minutes" >&2
           exit 1
-      # Only once DNS points ryouapirate.com at app-prod; until then this fails without failing the deploy.
       - name: Check ryouapirate.com answers
-        continue-on-error: true
         run: curl -fsS --max-time 10 --retry 6 --retry-delay 5 --retry-all-errors https://ryouapirate.com/alive

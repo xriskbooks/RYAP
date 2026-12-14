@@ -6,7 +6,7 @@ public sealed class JokeFilterTests
 {
     private const string Question = "How does a pirate go on vacation?";
     private const string Answer = "In an R–V!";
-    private const string AuthorName = "Barbara Chiment";
+    private const string AuthorName = "Calico Jack";
     private const string AuthorLocation = "Ramona, CA, US";
     private const int AddedYear = 2004;
 
@@ -25,9 +25,9 @@ public sealed class JokeFilterTests
 
     [Theory]
     [InlineData("VACATION")]
-    [InlineData("barbara")]
+    [InlineData("calico")]
     [InlineData("ramona")]
-    [InlineData("chiment pirate")]
+    [InlineData("jack pirate")]
     public void Matches_WordsFromAnyFieldIgnoringCase(string words)
     {
         var filter = new JokeFilter { Words = words };
@@ -83,7 +83,7 @@ public sealed class JokeFilterTests
 
     [Theory]
     [InlineData("vacation", null, AddedYear, true)]
-    [InlineData("barbara ramona", 3, AddedYear, true)]
+    [InlineData("calico ramona", 3, AddedYear, true)]
     [InlineData("vacation", 4, null, false)]
     [InlineData("vacation", null, AddedYear + 1, false)]
     [InlineData("parrot", null, null, false)]

@@ -2,7 +2,7 @@ namespace RYAP.Web.Notifications;
 
 /// <summary>
 /// Who hears about what, and how mail goes out. Emails stay off until From, SiteUrl and a
-/// way to send are set: a Resend key in production (an app secret, never in appsettings.json),
+/// way to send are set: a Resend key in production (in the Compose override file on app-prod, never in appsettings.json),
 /// or the Mailpit server Aspire runs locally.
 /// </summary>
 internal sealed class NotificationOptions

@@ -170,15 +170,7 @@ p {
     border-color: var(--red) !important;
 }
 
-.blazor-error-boundary {
-    padding: 1rem;
-    color: white;
-    background: #b32121;
-}
 
-.blazor-error-boundary::after {
-    content: "An error has occurred.";
-}
 
 @media (prefers-reduced-motion: reduce) {
     *,

@@ -7,11 +7,13 @@
 # one as "$$".
 services:
   web:
+    # Caddy reaches the site here (see /etc/caddy/sites/ryap.caddy).
+    ports:
+      - "127.0.0.1:8102:8080"
     environment:
       # The crew: they sign in with these addresses, and new jokes and Contact messages go
-      # to them. Make each hash with:
-      #   docker compose -p ryap exec web dotnet RYAP.Web.dll crew hash
-      # (type the password, then Enter). Each crew member can do this for their own password.
+      # to them. Set or change a password with /srv/ryap/set-crew-password.sh, which keeps
+      # it off the screen.
       Crew__Members__0__UserName: "<Marie's email address>"
       Crew__Members__0__DisplayName: "Marie"
       Crew__Members__0__PasswordHash: "<hash>"
