@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Notifications\Images\*.jpg" LogicalName="RYAP.Web.Notifications.Images.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Notifications\Images\*.jpg;Notifications\Images\*.png" LogicalName="RYAP.Web.Notifications.Images.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
