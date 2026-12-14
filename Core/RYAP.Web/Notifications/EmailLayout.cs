@@ -74,7 +74,7 @@ internal static class EmailLayout
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{Page}" style="background:{Page}">
             <tr><td align="center" style="padding:20px 10px 28px">
             <table role="presentation" width="{Width}" cellpadding="0" cellspacing="0" border="0" style="width:{Width}px;max-width:100%">
-            <tr><td style="padding:0 0 6px">
+            <tr><td style="padding:0 0 1px">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
             <td width="23%" valign="bottom" style="width:23%"><img src="cid:{CaptainId}" width="130" alt="The captain" style="display:block;width:100%;max-width:130px;height:auto;border:0"></td>
             <td valign="middle" style="padding:0 0 18px 6px">{title}</td>

@@ -26,8 +26,8 @@ jobs:
     steps:
       - name: App name is the repo name in lowercase (RYAP -> ryap)
         run: r="${GITHUB_REPOSITORY#*/}"; echo "APP=${r,,}" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
       - name: Build
