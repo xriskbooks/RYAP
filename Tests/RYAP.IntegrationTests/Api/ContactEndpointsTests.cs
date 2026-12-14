@@ -59,6 +59,19 @@ public sealed class ContactEndpointsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Send_DressesTheHtmlPartLikeTheSite()
+    {
+        using var response = await SendAsync(Message(Words));
+
+        var email = await outbox.NextToAsync(Crew, Token);
+        email.Html.ShouldContain(Words);
+        email.Html.ShouldContain($"cid:{EmailLayout.TitleId}");
+        email.Html.ShouldContain($"cid:{EmailLayout.ShipId}");
+        email.Images.ShouldNotBeNull().Select(i => i.ContentId).ShouldBe([EmailLayout.TitleId, EmailLayout.ShipId]);
+        email.Text.ShouldNotContain("cid:");
+    }
+
+    [Fact]
     public async Task Send_DropsWhatABotSends()
     {
         var spam = Message("Buy cheap doubloons, matey!");

@@ -19,6 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Notifications\Images\*.jpg" LogicalName="RYAP.Web.Notifications.Images.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="RYAP.UnitTests" />
     <InternalsVisibleTo Include="RYAP.IntegrationTests" />
   </ItemGroup>

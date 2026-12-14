@@ -153,11 +153,13 @@ public static class EmailTemplates
         EmailKind.Message => new(
             "A message in a bottle from {{SenderName}}",
             """
-            {{SenderName}} ({{SenderEmail}}) wrote in from the Contact page:
+            Ahoy, crew! A bottle washed ashore from the Contact page.
+
+            From {{SenderName}} ({{SenderEmail}}):
 
             {{Message}}
 
-            Reply to this email to answer them.
+            Hoist a reply to this here email and it'll sail straight back to {{SenderName}}.
             """),
 
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)

@@ -21,10 +21,18 @@ internal sealed partial class SmtpEmailSender(
         var server = options.Value.Smtp
             ?? throw new InvalidOperationException("No SMTP server is configured.");
 
+        var body = new BodyBuilder { HtmlBody = message.Html, TextBody = message.Text };
+
+        foreach (var image in message.Images ?? [])
+        {
+            var resource = body.LinkedResources.Add(image.FileName, image.Content, ContentType.Parse(image.ContentType));
+            resource.ContentId = image.ContentId;
+        }
+
         using var mime = new MimeMessage
         {
             Subject = message.Subject,
-            Body = new BodyBuilder { HtmlBody = message.Html, TextBody = message.Text }.ToMessageBody()
+            Body = body.ToMessageBody()
         };
 
         mime.From.Add(MailboxAddress.Parse(message.From));

@@ -32,7 +32,9 @@ internal sealed partial class EmailNotifier(
 
                 var sender = scope.ServiceProvider.GetRequiredService<IEmailSender>();
                 var message = new EmailMessage(
-                    settings.From!, email.To, rendered.Subject, rendered.Html, rendered.Text, email.IdempotencyKey, email.ReplyTo);
+                    settings.From!, email.To, rendered.Subject,
+                    EmailLayout.Wrap(rendered.Html, rendered.Subject, settings.SiteUrl), rendered.Text,
+                    email.IdempotencyKey, email.ReplyTo, EmailLayout.Images);
 
                 if (await sender.SendAsync(message, stoppingToken))
                     LogSent(logger, email.Kind);

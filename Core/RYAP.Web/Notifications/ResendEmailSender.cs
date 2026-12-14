@@ -23,7 +23,10 @@ internal sealed partial class ResendEmailSender(
         using var request = new HttpRequestMessage(HttpMethod.Post, "emails")
         {
             Content = JsonContent.Create(new ResendEmail(
-                message.From, [message.To], message.Subject, message.Html, message.Text, message.ReplyTo))
+                message.From, [message.To], message.Subject, message.Html, message.Text, message.ReplyTo,
+                message.Images is { Count: > 0 } images
+                    ? [.. images.Select(i => new ResendAttachment(Convert.ToBase64String(i.Content), i.FileName, i.ContentType, i.ContentId))]
+                    : null))
         };
 
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.Value.ResendApiKey);
@@ -44,7 +47,15 @@ internal sealed partial class ResendEmailSender(
 
     private sealed record ResendEmail(
         string From, string[] To, string Subject, string Html, string Text,
-        [property: JsonPropertyName("reply_to"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ReplyTo);
+        [property: JsonPropertyName("reply_to"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ReplyTo,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ResendAttachment[]? Attachments);
+
+    /// <summary>An inline picture: the HTML shows it as <c>cid:</c> its content ID.</summary>
+    private sealed record ResendAttachment(
+        string Content,
+        string Filename,
+        [property: JsonPropertyName("content_type")] string ContentType,
+        [property: JsonPropertyName("content_id")] string ContentId);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Resend refused an email with status {StatusCode}: {Body}")]
     private static partial void LogRefused(ILogger logger, int statusCode, string body);
