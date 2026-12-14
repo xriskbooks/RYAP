@@ -23,7 +23,7 @@ This app belongs to X-Risk Books, LLC. Its name in production is `ryap`.
 
 ## Hand-off
 
-Written on DESKTOP-NLMIRI5 on 2026-12-14, after the email redesign and a docs and leftovers sweep.
+Written on DESKTOP-NLMIRI5 on 2026-12-14, after the email redesign, a docs and leftovers sweep, and faint, evenly spaced battens on the email sail (PR #9).
 
 **Done:** ryouapirate.com runs in production on app-prod, moved off Azure on 2026-12-13.
 - The repo is in the xriskbooks organization. `main` requires a PR and the `test` check, and every push to `main` deploys. The deploy fails if `https://ryouapirate.com/alive` doesn't answer afterwards.
@@ -37,7 +37,7 @@ Written on DESKTOP-NLMIRI5 on 2026-12-14, after the email redesign and a docs an
 - Emails have plain and HTML parts. The HTML shows the captain beside the "R-You a pirate?" callout, with the wording on a sail that stretches to fit (PRs #3–#6, #8 and #9).
   - The pictures travel inside the email as `cid:` attachments from `Core/RYAP.Web/Notifications/Images`. The faint, evenly spaced battens are a background from the site (`/email/sail-canvas.png`); Outlook and several phone apps never draw backgrounds, and there the sail is plain canvas, which the flat sail ends still meet.
   - The sail pieces were drawn from the site's `Spar` and `SailCloth` SVG and rendered to PNG with headless Edge. They're palette PNGs and the JPEGs are quality 6, so an email is about 100 KB. The SVG sources aren't in the repo.
-  - Live Contact page tests on 2026-12-14 reached the inbox, not spam.
+  - Live Contact page tests on 2026-12-14 reached the inbox, not spam; the last, after PR #9, showed the faint battens in Gmail on the web.
 - The workflows use Node 24 actions (checkout v7, setup-dotnet v6), with no deprecation warnings (PR #6).
 - The docs were checked against the code, and unused leftovers dropped (PR #7).
 
@@ -57,3 +57,4 @@ Written on DESKTOP-NLMIRI5 on 2026-12-14, after the email redesign and a docs an
   - `docs/design/` (the mock-up and Marie's caricature) and `tools/slice-ship-art.cs` aren't used by the build. They're the source art, so they were kept.
 - Optional: the Blazor warning about sections across render modes.
 - Not yet tried live with the new email layout: the new-joke, confirm, thank-you and decision emails. The integration tests cover them, and they share the Contact email's layout.
+- Louis saw missing battens and a gap above the sail in some mail app before PR #8; which app wasn't said. If it comes back, ask which app and look there first.
