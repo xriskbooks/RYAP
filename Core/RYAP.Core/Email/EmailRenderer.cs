@@ -63,7 +63,9 @@ public static partial class EmailRenderer
     {
         var body = document.ToHtml(Pipeline).Replace("<a href=", $"<a style=\"{LinkStyle}\" href=", StringComparison.Ordinal);
 
-        return $"<div style=\"font-family:Georgia,serif;font-size:16px;line-height:1.5;color:#1d1d1b\">{body}</div>";
+        // The site's hand on the sail, falling back to whatever hand-drawn face the reader has.
+        return "<div style=\"font-family:'Segoe Print','Bradley Hand','Chalkboard SE','Comic Sans MS',cursive;"
+            + $"font-size:16px;line-height:1.55;color:#1d1d1b\">{body}</div>";
     }
 
     [GeneratedRegex(@"\{\{\s*([A-Za-z]+)\s*\}\}")]
