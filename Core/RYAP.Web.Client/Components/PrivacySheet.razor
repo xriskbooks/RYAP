@@ -39,6 +39,13 @@
         </li>
     </ul>
 
+    <h3>Your captain's log</h3>
+    <p>
+        The <SheetLink Class="link-button" Href="log" OnOpen="() => OnOpen.InvokeAsync(Sheet.Log)">captain's log</SheetLink>
+        (your rank, and the easter eggs you've found) is kept in your browser's local storage, as <code>ryap-log</code>.
+        It never leaves your browser: the site never sees it. <b>Scrub the log</b>, at the foot of the log, throws it away.
+    </p>
+
     <h3>When you write to us</h3>
     <p>
         Messages from <SheetLink Class="link-button" Href="contact" OnOpen="() => OnOpen.InvokeAsync(Sheet.Contact)">Contact</SheetLink>
@@ -65,7 +72,7 @@
         from the address you used.
     </p>
 
-    <p class="hint">Last updated 10 December 2026.</p>
+    <p class="hint">Last updated 15 December 2026.</p>
 </div>
 
 @code {

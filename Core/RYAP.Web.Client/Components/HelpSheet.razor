@@ -14,7 +14,10 @@
     <p>
         <SheetLink Class="link-button" Href="jokes" OnOpen="() => OnOpen.InvokeAsync(Sheet.AllJokes)">See 'em all in a list</SheetLink>
         lays every joke out at once. Type words to find a joke by its setup, its zinger, or its teller's name or
-        home port, and pick a rating or a year to narrow it further. Click <b>Unfurl</b> on one to hoist it
+        home port. Then narrow it: pick how many stars it rates (each choice is one exact band, so
+        "★★★☆☆" means an average that rounds to three), the year it was added, and tick one or more tellers,
+        listed by last name. Every pick narrows the others. The stars on each joke show its average and, in
+        brackets, how many mateys rated it. Click <b>Unfurl</b> on one to hoist it
         onto the sail.
     </p>
 
@@ -23,6 +26,15 @@
         Once the chest be open, give the joke one to five stars, or the skull if it deserves to walk the plank.
         Change yer mind and yer new rating replaces the old one. Ratings need a cookie, so if yer browser
         blocks them ye can still read the jokes but not rate 'em.
+    </p>
+
+    <h3>Yer captain's log</h3>
+    <p>
+        Every joke ye see earns ye a doubloon, every one ye rate earns two, and there be easter eggs hidden all
+        over the ship worth ten apiece. Doubloons buy ranks, from Landlubber up to Pirate legend, and every new rank
+        reveals a clue to an egg ye've not found yet.
+        <SheetLink Class="link-button" Href="log" OnOpen="() => OnOpen.InvokeAsync(Sheet.Log)">Open yer log</SheetLink>
+        to see where ye stand. It's kept in yer own browser, not on the ship.
     </p>
 
     <h3>Sendin' a joke</h3>
@@ -41,6 +53,10 @@
     <p>
         <SheetLink Class="link-button" Href="contact" OnOpen="() => OnOpen.InvokeAsync(Sheet.Contact)">Toss us a bottle</SheetLink>
         and the crew will help ye out.
+    </p>
+    <p class="hint">
+        One of the crew? Yer handbook be
+        <SheetLink Class="link-button" Href="crew-help" OnOpen="() => OnOpen.InvokeAsync(Sheet.CrewHelp)">over here</SheetLink>.
     </p>
 </div>
 

@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@inject NavigationManager Navigation
 
 @* The wobble that makes boxes look drawn by hand (CSS: filter: url(#rough)). *@
 <svg class="filters" aria-hidden="true" focusable="false" width="0" height="0">
@@ -22,8 +23,8 @@
                 <li><a href="privacy">Privacy</a></li>
                 <li><a href="cookies">Cookies</a></li>
                 <li><a href="terms">Terms</a></li>
-                <li><a href="help" title="Help for visitors" aria-label="Help for visitors">Help</a></li>
-                <li><a href="crew-help" title="Help for the crew" aria-label="Help for the crew">Help</a></li>
+                @* One Help: the crew's handbook in crew quarters, the visitors' guide everywhere else. *@
+                <li><a href="@HelpHref">Help</a></li>
                 <li><a href="crew">Crew</a></li>
             </ul>
         </nav>
@@ -35,3 +36,11 @@
     <a href="." class="reload">Reload the cannons</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    // In crew quarters (/crew and below, or the handbook itself) Help means the crew's handbook.
+    private string HelpHref =>
+        Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].StartsWith("crew", StringComparison.OrdinalIgnoreCase)
+            ? "crew-help"
+            : "help";
+}

@@ -20,7 +20,11 @@ internal sealed class TestDatabase : IAsyncDisposable
 
     public SqliteConnectionFactory Connections { get; }
 
-    public static async Task<TestDatabase> CreateAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// A fresh database. The simulated ratings the scripts seed are taken out unless asked for,
+    /// so a test's own votes are the only ones.
+    /// </summary>
+    public static async Task<TestDatabase> CreateAsync(CancellationToken cancellationToken, bool keepSimulatedRatings = false)
     {
         var directory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ryap-tests", Guid.NewGuid().ToString("N"));
         System.IO.Directory.CreateDirectory(directory);
@@ -28,7 +32,18 @@ internal sealed class TestDatabase : IAsyncDisposable
         var database = new TestDatabase(directory);
         await database.CreateMigrator(TestClock.Default).MigrateAsync(cancellationToken);
 
+        if (!keepSimulatedRatings)
+            await database.ExecuteAsync("DELETE FROM Ratings WHERE VoterId LIKE 'sim-%'", cancellationToken);
+
         return database;
+    }
+
+    public async Task ExecuteAsync(string sql, CancellationToken cancellationToken)
+    {
+        await using var connection = await Connections.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
     public DatabaseMigrator CreateMigrator(TimeProvider clock) =>

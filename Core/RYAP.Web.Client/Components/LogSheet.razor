@@ -1,0 +1,98 @@
+@using System.Globalization
+@implements IDisposable
+@inject LogBook Book
+@* The visitor's captain's log: their rank and doubloons, and the easter eggs found and still hidden.
+   Each rank reveals another clue. It's all in their own browser (LogBook). *@
+
+<div class="small-print log">
+    @if (!Book.Loaded)
+    {
+        <p>Openin' the log&hellip;</p>
+    }
+    else
+    {
+        var log = Book.Log;
+        var next = Ranks.Next(log.Doubloons);
+
+        <p class="rank">
+            <span class="rank-name">@log.Rank.Name</span>
+            <span class="doubloons">@log.Doubloons doubloons</span>
+        </p>
+        @if (next is null)
+        {
+            <p>Ye've reached the top. There be no higher rank on this ship.</p>
+        }
+        else
+        {
+            var from = log.Rank.Doubloons;
+            <div class="progress" role="progressbar" aria-valuemin="@from" aria-valuemax="@next.Doubloons" aria-valuenow="@log.Doubloons"
+                 aria-label="Doubloons toward @next.Name">
+                <span style="width: @Percent(log.Doubloons - from, next.Doubloons - from)"></span>
+            </div>
+            <p class="hint">@(next.Doubloons - log.Doubloons) more to <b>@next.Name</b>, and a new clue with it.</p>
+        }
+
+        <p>
+            Earn doubloons: <b>@Ranks.PerJokeSeen</b> fer each joke ye see, <b>@Ranks.PerJokeRated</b> fer each one ye rate,
+            and <b>@Ranks.PerEgg</b> fer each easter egg ye find.
+        </p>
+
+        <ul class="tally">
+            <li>Jokes seen: <b>@log.Seen.Count</b>@(log.JokeCount > 0 ? $" of {log.JokeCount}" : "")</li>
+            <li>Jokes rated: <b>@log.Rated</b></li>
+            <li>Easter eggs: <b>@log.Found.Count</b> of @Eggs.All.Count</li>
+        </ul>
+
+        <h3>The eggs</h3>
+        <ol class="eggs">
+            @foreach (var egg in Eggs.All)
+            {
+                @if (log.Found.TryGetValue(egg.Id, out var day))
+                {
+                    <li class="found">
+                        <b>@egg.Name</b> <span class="when">found @day.ToString("d MMM yyyy", CultureInfo.InvariantCulture)</span>
+                        <span class="what">@egg.Found</span>
+                    </li>
+                }
+                else if (clues.Contains(egg.Id))
+                {
+                    <li class="clue"><b>???</b> <span class="what">Clue: @egg.Clue</span></li>
+                }
+                else
+                {
+                    <li class="hidden"><b>???</b> <span class="what">Climb the ranks fer a clue.</span></li>
+                }
+            }
+        </ol>
+
+        <p class="hint">
+            The log lives in this browser only. <button type="button" class="link-button" @onclick="ScrubAsync">Scrub the log</button>
+            to start afresh (yer ratings stay).
+        </p>
+    }
+</div>
+
+@code {
+    private HashSet<string> clues = [];
+
+    protected override void OnInitialized()
+    {
+        Book.Changed += OnChanged;
+        Refresh();
+    }
+
+    public void Dispose() => Book.Changed -= OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(() =>
+    {
+        Refresh();
+        StateHasChanged();
+    });
+
+    private void Refresh() => clues = [.. Book.Log.Clues.Select(e => e.Id)];
+
+    private Task ScrubAsync() => Book.ScrubAsync();
+
+    private static string Percent(int part, int whole) =>
+        string.Create(CultureInfo.InvariantCulture, $"{Math.Clamp(100.0 * part / Math.Max(1, whole), 0, 100):0.#}%");
+}

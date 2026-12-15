@@ -36,8 +36,13 @@
                 </button>
             }
         </span>
+        @if (Rating.Count > 0)
+        {
+            @* The average and how many voted, small beside the stars (spelled out below for screen readers). *@
+            <span class="tally" aria-hidden="true" title="@Summary">@Number(Rating.Average, "0.0") <span class="count">(@Rating.Count)</span></span>
+        }
     </div>
-    @* No words on the sail: the colours speak. Screen readers get them spelled out. *@
+    @* On the sail only the colours and the small tally speak. Screen readers get them spelled out. *@
     <p class="visually-hidden">@Summary</p>
     <p class="visually-hidden" role="status">@Note</p>
 </div>

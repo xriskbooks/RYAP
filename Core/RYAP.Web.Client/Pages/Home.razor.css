@@ -88,3 +88,182 @@
         font-size: 1rem;
     }
 }
+
+.divider {
+    margin: 0 10px;
+    color: var(--ink-soft);
+}
+
+/* Marie's name under the story: just words, until someone taps it. */
+.signature-mark {
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: text;
+}
+
+.signature-mark:disabled {
+    color: inherit;
+}
+
+/* The cheer for an easter egg or a promotion, pinned up top over everything. */
+.cheer-region {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    z-index: 1000;
+    width: min(92vw, 460px);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.cheer {
+    display: grid;
+    gap: 2px;
+    padding: 10px 16px;
+    text-align: center;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: var(--sketchy);
+    box-shadow: 4px 5px 0 rgb(0 0 0 / 0.2);
+    pointer-events: auto;
+    animation: cheer-drop 0.5s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+
+.cheer b {
+    font-size: 1.15rem;
+    color: var(--red);
+}
+
+@keyframes cheer-drop {
+    from {
+        opacity: 0;
+        transform: translateY(-40px) rotate(-3deg);
+    }
+}
+
+/* The ship's antics. */
+.stage.egg-rock .jokes {
+    animation: rock 1s ease-in-out 3;
+    transform-origin: 50% 90%;
+}
+
+.stage.egg-shake {
+    animation: shake 0.12s linear 12;
+}
+
+.stage.egg-flag ::deep .flag {
+    animation: flag-spin 0.8s ease-in-out 3;
+}
+
+@keyframes rock {
+    25% {
+        transform: rotate(-4deg);
+    }
+
+    75% {
+        transform: rotate(4deg);
+    }
+}
+
+@keyframes shake {
+    25% {
+        transform: translate(-6px, 3px);
+    }
+
+    75% {
+        transform: translate(6px, -3px);
+    }
+}
+
+@keyframes flag-spin {
+    50% {
+        transform: scaleX(-1);
+    }
+}
+
+.antics {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.coin {
+    position: absolute;
+    top: -40px;
+    left: calc(var(--i) * 6% + 3%);
+    width: 26px;
+    height: 26px;
+    background: radial-gradient(circle at 35% 35%, #fff1b0, var(--gold) 55%, #a87a12);
+    border: 2px solid #7a560a;
+    border-radius: 50%;
+    animation: coin-fall 2.4s cubic-bezier(0.4, 0, 0.9, 0.6) both;
+    animation-delay: calc(mod(var(--i) * 7, 16) * 0.08s);
+}
+
+@keyframes coin-fall {
+    to {
+        transform: translateY(110vh) rotateY(720deg);
+    }
+}
+
+.kraken {
+    display: grid;
+    place-items: end center;
+    font-size: min(40vw, 260px);
+    line-height: 1;
+    animation: kraken-rise 3s ease-in-out both;
+}
+
+@keyframes kraken-rise {
+    from,
+    to {
+        transform: translateY(100%);
+    }
+
+    40%,
+    70% {
+        transform: translateY(15%) rotate(-6deg);
+    }
+}
+
+.parrot {
+    font-size: 72px;
+    line-height: 1;
+    padding-top: 18vh;
+    animation: parrot-fly 3s linear both;
+}
+
+@keyframes parrot-fly {
+    from {
+        transform: translateX(-120px);
+    }
+
+    50% {
+        transform: translate(50vw, -6vh);
+    }
+
+    to {
+        transform: translate(105vw, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cheer,
+    .stage.egg-rock .jokes,
+    .stage.egg-shake,
+    .stage.egg-flag ::deep .flag,
+    .coin,
+    .kraken,
+    .parrot {
+        animation: none;
+    }
+
+    .antics {
+        display: none;
+    }
+}

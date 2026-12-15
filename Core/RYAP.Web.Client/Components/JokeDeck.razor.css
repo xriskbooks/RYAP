@@ -30,7 +30,7 @@
     top: 1.122%;
     width: 13.536%;
     height: 8.866%;
-    pointer-events: none;
+    /* Clickable, though nothing says so: poke it enough and it spins (an easter egg). */
     user-select: none;
     transform-origin: 0 45%;
 }

@@ -9,9 +9,11 @@
 @page "/terms"
 @page "/help"
 @page "/crew-help"
+@page "/log"
 @rendermode InteractiveWebAssembly
 @inject IJokeService JokeService
 @inject NavigationManager Navigation
+@inject LogBook Book
 @implements IDisposable
 
 <PageTitle>@PageTitle</PageTitle>
@@ -74,12 +76,47 @@
 
     case Sheet.CrewHelp:
         <Modal Title="The crew's handbook" OnClose="Close">
-            <CrewHelpSheet />
+            <CrewHelpSheet OnOpen="Open" />
+        </Modal>
+        break;
+
+    case Sheet.Log:
+        <Modal Title="Yer captain's log" OnClose="Close">
+            <LogSheet />
         </Modal>
         break;
 }
 
-<div class="stage" inert="@(modal != Sheet.None)">
+@* A cheer when an easter egg is found or a rank earned, and the ship's antics to go with it. *@
+<div class="cheer-region" role="status" aria-live="polite">
+    @if (cheer is not null)
+    {
+        <div @key="cheerShown" class="cheer">
+            <b>@cheer.Title</b>
+            <span>@cheer.Text</span>
+            <SheetLink Class="link-button" Href="log" OnOpen="() => Open(Sheet.Log)">Open yer log</SheetLink>
+        </div>
+    }
+</div>
+@switch (effect)
+{
+    case EggEffect.Coins:
+        <div @key="cheerShown" class="antics coins" aria-hidden="true">
+            @for (var i = 0; i < 16; i++)
+            {
+                <span class="coin" style="--i: @i"></span>
+            }
+        </div>
+        break;
+    case EggEffect.Kraken:
+        <div @key="cheerShown" class="antics kraken" aria-hidden="true">🐙</div>
+        break;
+    case EggEffect.Parrot:
+        <div @key="cheerShown" class="antics parrot" aria-hidden="true">🦜</div>
+        break;
+}
+
+<div class="stage @StageClass" inert="@(modal != Sheet.None)">
     <header class="masthead">
         <h1 class="title">
             <img src="images/title.webp" width="757" height="140" alt="R-you a pirate?" />
@@ -101,6 +138,8 @@
             <JokeDeck Jokes="Jokes" MyRatings="MyRatings" @bind-Index="index" />
             <p class="see-all">
                 <SheetLink Class="link-button" Href="jokes" OnOpen="() => Open(Sheet.AllJokes)">See 'em all in a list</SheetLink>
+                <span class="divider" aria-hidden="true">&middot;</span>
+                <SheetLink Class="link-button" Href="log" OnOpen="() => Open(Sheet.Log)">Captain's log@(Book.Loaded ? $" ({Book.Log.Rank.Name})" : "")</SheetLink>
             </p>
         }
     </section>
@@ -116,13 +155,25 @@
             were while stretching our "R-'s" in true pirate fashion. "Shiver me timbers, matey."
             AARRRRRRGH!
         </p>
-        <p class="signature">&mdash; Marie</p>
+        <p class="signature">
+            <button type="button" class="signature-mark" disabled="@(!RendererInfo.IsInteractive)" @onclick="() => Book.Found(Eggs.Signature)">&mdash; Marie</button>
+        </p>
     </section>
 </div>
 
 @code {
+    private static readonly TimeSpan AnticsTime = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan CheerTime = TimeSpan.FromSeconds(6);
+
     private Sheet modal;
     private int index;
+    private Cheer? cheer;
+    private EggEffect effect;
+    private int cheerShown;
+    private CancellationTokenSource? antics;
+
+    private sealed record Cheer(string Title, string Text);
+
 
     // Shuffled once on the server while prerendering, then handed to the WebAssembly
     // runtime so the order doesn't change (or get fetched twice) when it takes over.
@@ -144,6 +195,7 @@
         Sheet.Terms => "Terms - R-You A Pirate",
         Sheet.Help => "Help - R-You A Pirate",
         Sheet.CrewHelp => "Crew help - R-You A Pirate",
+        Sheet.Log => "Captain's log - R-You A Pirate",
         _ => "R-You A Pirate"
     };
 
@@ -155,17 +207,84 @@
         // The footer's links are plain links in the layout: when one lands back on this page,
         // open its sheet over the deck.
         Navigation.LocationChanged += OnLocationChanged;
+        Book.News += OnNews;
+        Book.Changed += OnLogChanged;
 
         Jokes ??= [.. await JokeService.GetShuffledJokesAsync(CancellationToken.None)];
         MyRatings ??= new(await JokeService.GetMyRatingsAsync(CancellationToken.None));
     }
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The log lives in the browser, so it opens only once the page is interactive.
+        if (Book.Loaded || !RendererInfo.IsInteractive || Jokes is null || MyRatings is null)
+            return;
+
+        await Book.LoadAsync(Jokes.Count, MyRatings.Count);
+
+        if (modal != Sheet.None)
+            Book.Read(modal);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Book.News -= OnNews;
+        Book.Changed -= OnLogChanged;
+        antics?.Cancel();
+        antics?.Dispose();
+    }
+
+    private string? StageClass => effect switch
+    {
+        EggEffect.Rock => "egg-rock",
+        EggEffect.Shake => "egg-shake",
+        EggEffect.Flag => "egg-flag",
+        _ => null
+    };
+
+    // An egg or a promotion: a cheer at the top, and the ship's antics, for a few seconds.
+    private void OnNews(LogNews news) => _ = InvokeAsync(async () =>
+    {
+        var (title, text) = (news.Egg, news.Promotion) switch
+        {
+            ({ } egg, { } rank) => ($"Easter egg: {egg.Name}!", $"{egg.Found} And ye've made {rank.Name}!"),
+            ({ } egg, null) => ($"Easter egg: {egg.Name}!", egg.Found),
+            (null, { } rank) => ($"Promoted to {rank.Name}!", "A new clue waits in yer log."),
+            _ => ("", "")
+        };
+
+        antics?.Cancel();
+        antics?.Dispose();
+        antics = new CancellationTokenSource();
+        var token = antics.Token;
+
+        cheer = new Cheer(title, text);
+        effect = news.Egg?.Effect ?? EggEffect.Coins;
+        cheerShown++;
+        StateHasChanged();
+
+        try
+        {
+            await Task.Delay(AnticsTime, token);
+            effect = EggEffect.None;
+            StateHasChanged();
+            await Task.Delay(CheerTime - AnticsTime, token);
+            cheer = null;
+            StateHasChanged();
+        }
+        catch (TaskCanceledException)
+        {
+            // A newer cheer took over.
+        }
+    });
+
+    private void OnLogChanged() => _ = InvokeAsync(StateHasChanged);
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         if (SheetAt(e.Location) is not Sheet.None and var sheet)
-            _ = InvokeAsync(() => { modal = sheet; StateHasChanged(); });
+            _ = InvokeAsync(() => { Open(sheet); StateHasChanged(); });
     }
 
     private Sheet SheetAt(string uri) =>
@@ -181,10 +300,19 @@
             "terms" => Sheet.Terms,
             "help" => Sheet.Help,
             "crew-help" => Sheet.CrewHelp,
+            "log" => Sheet.Log,
             _ => Sheet.None
         };
 
-    private void Open(Sheet sheet) => modal = sheet;
+    private void Open(Sheet sheet)
+    {
+        modal = sheet;
+        Book.Read(sheet);
+
+        // The log says it all itself.
+        if (sheet == Sheet.Log)
+            cheer = null;
+    }
 
     private void Close() => modal = Sheet.None;
 

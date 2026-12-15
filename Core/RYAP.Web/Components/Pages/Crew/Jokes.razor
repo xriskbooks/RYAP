@@ -31,10 +31,10 @@
         <div class="choices">
             <label class="visually-hidden" for="crew-rating">Rating</label>
             <select id="crew-rating" name="rating">
-                <option value="" selected="@(filter.MinStars is null && !filter.Unrated)">Any rating</option>
-                @for (var stars = RatingRules.MaxStars; stars >= 1; stars--)
+                <option value="" selected="@(filter.Stars is null && !filter.Unrated)">Any rating</option>
+                @for (var stars = RatingRules.MaxStars; stars >= RatingRules.MinStars; stars--)
                 {
-                    <option value="@stars" selected="@(filter.MinStars == stars)">@(new string('★', stars))@(stars < RatingRules.MaxStars ? " and up" : "")</option>
+                    <option value="@stars" selected="@(filter.Stars == stars)">@RatingRules.BandLabel(stars)</option>
                 }
                 <option value="@UnratedValue" selected="@filter.Unrated">Not rated yet</option>
             </select>
@@ -46,6 +46,20 @@
                     <option value="@y" selected="@(filter.Year == y)">Added in @y</option>
                 }
             </select>
+            @* Tellers by last name: tick any number, then Spy 'em. *@
+            <details class="crew-tellers">
+                <summary>@TellersText</summary>
+                <div class="crew-tellers-list">
+                    @foreach (var name in tellers)
+                    {
+                        <label>
+                            <input type="checkbox" name="teller" value="@name"
+                                   checked="@filter.Tellers.Contains(name, StringComparer.OrdinalIgnoreCase)" />
+                            @TellerNames.LastNameFirst(name)
+                        </label>
+                    }
+                </div>
+            </details>
             <button type="submit" class="sketch-button">Spy 'em</button>
             @if (!filter.IsEmpty)
             {
@@ -72,7 +86,7 @@
                             @joke.AuthorName, @joke.AuthorLocation &middot; @joke.AddedOn.ToString("d MMM yyyy", CultureInfo.InvariantCulture)
                             @if (joke.Rating.Count > 0)
                             {
-                                <span class="score" title="Average of @joke.Rating.Count ratings">&middot; @joke.Rating.Average.ToString("0.0", CultureInfo.InvariantCulture) &#9733;</span>
+                                <span class="score" title="Average of @joke.Rating.Count ratings">&middot; @joke.Rating.Average.ToString("0.0", CultureInfo.InvariantCulture) &#9733; (@joke.Rating.Count)</span>
                             }
                         </span>
                     </a>
@@ -109,6 +123,11 @@
     [SupplyParameterFromQuery(Name = "year")]
     private string? Year { get; set; }
 
+    [SupplyParameterFromQuery(Name = "teller")]
+    private string[]? Teller { get; set; }
+
+    private List<string> tellers = [];
+
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
@@ -121,6 +140,13 @@
             _ => "Nobody's been keelhauled. Yet."
         };
 
+    private string TellersText => filter.Tellers.Count switch
+    {
+        0 => "Any teller",
+        1 => TellerNames.LastName(filter.Tellers.First()),
+        var n => $"{n} tellers"
+    };
+
     // The years jokes were added, newest first.
     private IEnumerable<int> Years => all.Select(j => j.AddedOn.Year).Distinct().OrderDescending();
 
@@ -130,12 +156,14 @@
         filter = new JokeFilter
         {
             Words = Words,
-            MinStars = int.TryParse(Rating, CultureInfo.InvariantCulture, out var stars) ? stars : null,
+            Stars = int.TryParse(Rating, CultureInfo.InvariantCulture, out var stars) ? stars : null,
             Unrated = Rating == UnratedValue,
-            Year = int.TryParse(Year, CultureInfo.InvariantCulture, out var added) ? added : null
+            Year = int.TryParse(Year, CultureInfo.InvariantCulture, out var added) ? added : null,
+            Tellers = [.. (Teller ?? []).Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim())]
         };
 
         all = await Repository.GetForModerationAsync(HttpContext.RequestAborted);
+        tellers = [.. all.Select(j => j.AuthorName.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Order(TellerNames.ByLastName)];
         shown = [.. all.Where(j => j.Status == showing && filter.Matches(j))];
     }
 
@@ -154,7 +182,8 @@
         };
 
         return "crew" + QueryString.Create(query.Where(q => q.Value is not null)
-            .Select(q => new KeyValuePair<string, string?>(q.Key, q.Value!.ToString())));
+            .Select(q => new KeyValuePair<string, string?>(q.Key, q.Value!.ToString()))
+            .Concat(filter.Tellers.Select(t => new KeyValuePair<string, string?>("teller", t))));
     }
 
     private static string Slug(JokeStatus status) => status switch

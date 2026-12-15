@@ -21,7 +21,7 @@
     gap: 8px 10px;
 }
 
-input,
+input[type="search"],
 select {
     min-width: 0;
     font: inherit;
@@ -31,7 +31,7 @@ select {
     border-radius: var(--sketchy);
 }
 
-input {
+input[type="search"] {
     padding: 6px 12px;
 }
 
@@ -41,7 +41,7 @@ select {
     cursor: pointer;
 }
 
-input::placeholder {
+input[type="search"]::placeholder {
     color: var(--ink-soft);
     opacity: 0.8;
 }
@@ -158,4 +158,74 @@ p {
 
 .unfurl:hover {
     background: var(--gold);
+}
+
+/* The tellers: a button like the dropdowns beside it, opening a list of boxes to tick. */
+/* The list hangs from the whole row, so it stays inside the sheet wherever the button wraps to. */
+.choices {
+    position: relative;
+}
+
+.tellers-toggle {
+    padding: 3px 8px;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #fffaf0;
+    border: 2px solid var(--ink);
+    border-radius: var(--sketchy);
+    cursor: pointer;
+}
+
+/* Catches a click anywhere else, to shut the list. */
+.tellers-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+}
+
+.tellers-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    max-width: 100%;
+    z-index: 5;
+    display: grid;
+    gap: 2px;
+    min-width: 15em;
+    max-height: min(50vh, 320px);
+    margin: 0;
+    padding: 8px 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fffaf0;
+    border: 2px solid var(--ink);
+    border-radius: var(--sketchy);
+    box-shadow: 3px 4px 0 rgb(0 0 0 / 0.15);
+}
+
+.tellers-list label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.tellers-list .any {
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 2px dashed #d9cdb3;
+}
+
+.tellers-list input {
+    accent-color: var(--red);
+}
+
+.many,
+.votes {
+    font-weight: 400;
+    color: var(--ink-soft);
 }

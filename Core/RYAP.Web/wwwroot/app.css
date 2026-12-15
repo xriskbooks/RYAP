@@ -261,7 +261,7 @@ p {
     gap: 8px 12px;
 }
 
-.crew-filter input,
+.crew-filter input[type="search"],
 .crew-filter select {
     min-width: 0;
     font: inherit;
@@ -271,7 +271,7 @@ p {
     border-radius: var(--sketchy);
 }
 
-.crew-filter input {
+.crew-filter input[type="search"] {
     padding: 6px 12px;
 }
 
@@ -285,6 +285,44 @@ p {
     margin-left: auto;
     font-size: 0.9rem;
     color: var(--ink-soft);
+}
+
+/* The tellers: a dropdown of boxes to tick, sent with the rest of the filter. */
+.crew-tellers {
+    position: relative;
+}
+
+.crew-tellers summary {
+    padding: 3px 8px;
+    font-size: 0.95rem;
+    background: #fffaf0;
+    border: 2px solid var(--ink);
+    border-radius: var(--sketchy);
+    cursor: pointer;
+}
+
+.crew-tellers-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 5;
+    display: grid;
+    gap: 2px;
+    min-width: 15em;
+    max-height: 320px;
+    padding: 8px 10px;
+    overflow-y: auto;
+    background: #fffaf0;
+    border: 2px solid var(--ink);
+    border-radius: var(--sketchy);
+}
+
+.crew-tellers-list label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    cursor: pointer;
 }
 
 .crew-joke .score {

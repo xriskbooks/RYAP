@@ -1,7 +1,9 @@
 @* How the crew works the ship: signing in, the jokes, the buttons, and the emails. Keep it in step with the crew pages. *@
 
 <div class="small-print">
-    <p>Fer the crew who read the jokes folk send in. Ye'll need yer email and password to come aboard.</p>
+    <p>Fer the crew who read the jokes folk send in. Ye'll need yer email and password to come aboard.
+        Lookin' fer the visitors' guide instead? It be
+        <SheetLink Class="link-button" Href="help" OnOpen="() => OnOpen.InvokeAsync(Sheet.Help)">here</SheetLink>.</p>
 
     <h3>Comin' aboard</h3>
     <p>
@@ -13,7 +15,7 @@
     <h3>The hold</h3>
     <p>
         <b>Jokes</b> lists them in three piles: <b>Waitin'</b> (sent in, not yet decided), <b>On the site</b> and
-        <b>Keelhauled</b>. Filter any pile by words, rating or year, just like the visitors' list. Click a joke
+        <b>Keelhauled</b>. Filter any pile by words, rating, year or teller, just like the visitors' list. Tick tellers in their dropdown, then click <b>Spy 'em</b>. Click a joke
         to open it.
     </p>
     <p>
@@ -57,3 +59,8 @@
         the ship's own wording.
     </p>
 </div>
+
+@code {
+    [Parameter]
+    public EventCallback<Sheet> OnOpen { get; set; }
+}

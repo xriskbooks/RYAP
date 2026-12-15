@@ -53,6 +53,7 @@ public sealed class PagesTests : IAsyncLifetime
     [InlineData("/terms", "The ship's articles")]
     [InlineData("/help", "How to sail this ship")]
     [InlineData("/crew-help", "The crew's handbook")]
+    [InlineData("/log", "Yer captain's log")]
     public async Task SmallPrint_PrerendersTheDeckWithThatSheetOpen(string path, string expected)
     {
         var html = WebUtility.HtmlDecode(await client.GetStringAsync(path, Token));
@@ -69,6 +70,24 @@ public sealed class PagesTests : IAsyncLifetime
 
         foreach (var page in new[] { "support", "contact", "privacy", "cookies", "terms", "crew" })
             html.ShouldContain($"href=\"{page}\"");
+    }
+
+    [Fact]
+    public async Task Footer_HasOneHelpLinkForVisitors()
+    {
+        var html = await client.GetStringAsync("/", Token);
+
+        html.ShouldContain("href=\"help\"");
+        html.ShouldNotContain("href=\"crew-help\"");
+    }
+
+    [Fact]
+    public async Task Footer_HelpInCrewQuartersIsTheCrewHandbook()
+    {
+        var html = await client.GetStringAsync("/crew/login", Token);
+
+        html.ShouldContain("href=\"crew-help\"");
+        html.ShouldNotContain("href=\"help\"");
     }
 
     [Fact]
