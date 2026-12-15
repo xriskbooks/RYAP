@@ -81,6 +81,7 @@ builder.Services.AddSingleton<IValidator<Contribution>, ContributionValidator>()
 builder.Services.AddSingleton<IValidator<RatingRequest>, RatingRequestValidator>();
 builder.Services.AddSingleton<IValidator<ContactMessage>, ContactMessageValidator>();
 builder.Services.AddScoped<IJokeService, ServerJokeService>();
+builder.Services.AddScoped<RYAP.Web.Client.Services.LogBook>(); // Prerendering only: it wakes in the browser.
 
 // Email: Resend in production; locally, Aspire's Mailpit catches everything over SMTP.
 var smtp = SmtpConnection.Parse(builder.Configuration.GetConnectionString("mailpit"));

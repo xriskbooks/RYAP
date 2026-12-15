@@ -86,3 +86,47 @@ document.addEventListener('change', event => {
         form.requestSubmit();
     }
 });
+
+// The captain's log (RYAP.Web.Client/Services/LogBook.cs) keeps itself in local storage, never a
+// cookie, and listens here for keys pressed anywhere outside the boxes to type in, for the eggs
+// hidden in them. A blocked or full storage just means the log lasts the visit.
+let logBook = null;
+
+window.ryap = {
+    load: key => {
+        try {
+            return localStorage.getItem(key);
+        } catch {
+            return null;
+        }
+    },
+    save: (key, value) => {
+        try {
+            localStorage.setItem(key, value);
+        } catch {
+            // Kept for this visit only.
+        }
+    },
+    forget: key => {
+        try {
+            localStorage.removeItem(key);
+        } catch {
+            // Nothing was kept.
+        }
+    },
+    listenKeys: book => {
+        logBook = book;
+    }
+};
+
+document.addEventListener('keydown', event => {
+    if (!logBook || event.repeat || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+    }
+
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) {
+        return;
+    }
+
+    logBook.invokeMethodAsync('Key', event.key).catch(() => { });
+});

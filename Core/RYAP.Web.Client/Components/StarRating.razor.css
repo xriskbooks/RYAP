@@ -91,3 +91,17 @@ svg {
     stroke-width: 3;
 }
 
+
+/* The average and the count of votes, in small ink beside the stars. */
+.tally {
+    margin-left: 0.6cqi;
+    font-size: 2.6cqi;
+    font-weight: 700;
+    color: #9a6c00;
+    white-space: nowrap;
+}
+
+.tally .count {
+    font-weight: 400;
+    color: var(--ink-soft);
+}

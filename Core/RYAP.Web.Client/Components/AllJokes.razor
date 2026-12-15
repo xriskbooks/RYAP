@@ -1,18 +1,20 @@
 @using System.Globalization
+@inject LogBook Log
 @* Every joke in one list, for those who'd rather read than sail through them. The filters on top narrow
-   it by words (of the joke or its teller's name or home), rating and year; picking one unfurls it. *@
+   it by words (of the joke or its teller's name or home), rating band, year and teller; they combine,
+   so each one narrows the others. Picking a joke unfurls it. *@
 <div class="all-jokes">
     <div class="filter">
         <label class="visually-hidden" for="joke-filter">Filter the jokes by words</label>
         <input id="joke-filter" type="search" placeholder="Hunt by word, name or port" autocomplete="off"
-               spellcheck="false" @bind="words" @bind:event="oninput" />
+               spellcheck="false" value="@words" @oninput="OnWords" />
         <div class="choices">
             <label class="visually-hidden" for="joke-rating">Rating</label>
             <select id="joke-rating" @bind="rating">
                 <option value="">Any rating</option>
-                @for (var stars = RatingRules.MaxStars; stars >= 1; stars--)
+                @for (var stars = RatingRules.MaxStars; stars >= RatingRules.MinStars; stars--)
                 {
-                    <option value="@stars">@(new string('★', stars))@(stars < RatingRules.MaxStars ? " and up" : "")</option>
+                    <option value="@stars">@RatingRules.BandLabel(stars)</option>
                 }
                 <option value="@UnratedValue">Not rated yet</option>
             </select>
@@ -24,6 +26,35 @@
                     <option value="@y">Added in @y</option>
                 }
             </select>
+
+            @* A dropdown of tellers by last name, each with a box to tick: tick one or several. *@
+            <div class="tellers">
+                <button type="button" id="joke-tellers" class="tellers-toggle" aria-haspopup="true"
+                        aria-expanded="@(tellersOpen ? "true" : "false")" aria-controls="joke-tellers-list"
+                        @onclick="() => tellersOpen = !tellersOpen">
+                    @TellersText <span aria-hidden="true">▾</span>
+                </button>
+                @if (tellersOpen)
+                {
+                    <div class="tellers-shade" @onclick="() => tellersOpen = false"></div>
+                    <fieldset id="joke-tellers-list" class="tellers-list">
+                        <legend class="visually-hidden">Tellers</legend>
+                        <label class="any">
+                            <input type="checkbox" checked="@(tellers.Count == 0)" @onchange="ClearTellers" />
+                            Any teller
+                        </label>
+                        @foreach (var teller in Tellers)
+                        {
+                            var name = teller.Name;
+                            <label>
+                                <input type="checkbox" checked="@tellers.Contains(name)" @onchange="e => Toggle(name, e)" />
+                                @TellerNames.LastNameFirst(name) <span class="many">(@teller.Jokes)</span>
+                            </label>
+                        }
+                    </fieldset>
+                }
+            </div>
+
             <span class="shown" role="status">@ShownText</span>
         </div>
     </div>
@@ -44,7 +75,10 @@
                         <span>&mdash; @joke.AuthorName, @joke.AuthorLocation</span>
                         @if (joke.Rating.Count > 0)
                         {
-                            <span class="score" title="Average rating">@joke.Rating.Average.ToString("0.0", CultureInfo.InvariantCulture) &#9733;</span>
+                            <span class="score" title="@VotesTitle(joke.Rating)">
+                                @joke.Rating.Average.ToString("0.0", CultureInfo.InvariantCulture) &#9733;
+                                <span class="votes">(@joke.Rating.Count.ToString(CultureInfo.InvariantCulture)<span class="visually-hidden"> @(joke.Rating.Count == 1 ? "rating" : "ratings")</span>)</span>
+                            </span>
                         }
                         <button type="button" class="unfurl" @onclick="() => OnPick.InvokeAsync(index)">Unfurl</button>
                     </p>
@@ -57,9 +91,11 @@
 @code {
     private const string UnratedValue = "unrated";
 
+    private readonly HashSet<string> tellers = new(StringComparer.OrdinalIgnoreCase);
     private string words = "";
     private string rating = "";
     private string year = "";
+    private bool tellersOpen;
 
     [Parameter, EditorRequired]
     public IReadOnlyList<Joke> Jokes { get; set; } = [];
@@ -74,13 +110,46 @@
     private JokeFilter Filter => new()
     {
         Words = words,
-        MinStars = int.TryParse(rating, CultureInfo.InvariantCulture, out var stars) ? stars : null,
+        Stars = int.TryParse(rating, CultureInfo.InvariantCulture, out var stars) ? stars : null,
         Unrated = rating == UnratedValue,
-        Year = int.TryParse(year, CultureInfo.InvariantCulture, out var added) ? added : null
+        Year = int.TryParse(year, CultureInfo.InvariantCulture, out var added) ? added : null,
+        Tellers = tellers
     };
 
     // The years jokes were added, newest first.
     private IEnumerable<int> Years => Jokes.Select(j => j.AddedOn.Year).Distinct().OrderDescending();
 
+    // Every teller, by last name, with how many jokes they've told.
+    private IEnumerable<(string Name, int Jokes)> Tellers => Jokes
+        .GroupBy(j => j.AuthorName.Trim(), StringComparer.OrdinalIgnoreCase)
+        .Select(g => (Name: g.Key, Jokes: g.Count()))
+        .OrderBy(t => t.Name, TellerNames.ByLastName);
+
+    private string TellersText => tellers.Count switch
+    {
+        0 => "Any teller",
+        1 => TellerNames.LastName(tellers.First()),
+        var n => $"{n} tellers"
+    };
+
     private string ShownText => Filter.IsEmpty ? "" : $"{Shown.Count} / {Jokes.Count}";
+
+    private static string VotesTitle(JokeRating rating) =>
+        $"Average of {rating.Count} {(rating.Count == 1 ? "rating" : "ratings")}";
+
+    private void OnWords(ChangeEventArgs e)
+    {
+        words = e.Value?.ToString() ?? "";
+        Log.Searched(words);
+    }
+
+    private void Toggle(string name, ChangeEventArgs e)
+    {
+        if (e.Value is true)
+            tellers.Add(name);
+        else
+            tellers.Remove(name);
+    }
+
+    private void ClearTellers() => tellers.Clear();
 }

@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using RYAP.Core;
+using RYAP.Core.Voyage;
+using RYAP.Web.Client.Services;
 
 namespace RYAP.Web.Client.Components;
 
@@ -33,6 +35,7 @@ public partial class JokeDeck
     private int starboardShots;
     private string? note;
     private int shownIndex = -1;
+    private int flaps;
     private double touchX;
     private double touchY;
 
@@ -52,6 +55,9 @@ public partial class JokeDeck
 
     [Inject]
     private IJokeService JokeService { get; set; } = default!;
+
+    [Inject]
+    private LogBook Log { get; set; } = default!;
 
     /// <summary>The jokes, in the order they're shown. Ratings update it in place.</summary>
     [Parameter, EditorRequired]
@@ -99,6 +105,7 @@ public partial class JokeDeck
         flipped = false;
         note = null;
         shownIndex = Index;
+        flaps = 0;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -111,7 +118,10 @@ public partial class JokeDeck
 
         // Only runs once the page is interactive, so a prerender doesn't count as seeing a joke.
         if (Jokes.Count > 0 && reported.Add(Current.Id))
+        {
             reporting = ReportSeenAsync(reporting, Current.Id);
+            Log.Saw(Current.Id);
+        }
     }
 
     private async Task ReportSeenAsync(Task earlier, int jokeId)
@@ -137,6 +147,9 @@ public partial class JokeDeck
 
         flipped = !flipped;
         moveFocus = true;
+
+        if (++flaps == Eggs.LidFlaps)
+            Log.Found(Eggs.LidFlapper);
         await SettleAsync();
     }
 
@@ -162,12 +175,18 @@ public partial class JokeDeck
     private Task NextAsync()
     {
         starboardShots++;
+        Log.Fired();
+
+        if (Jokes.Count > 1 && Index == Jokes.Count - 1)
+            Log.Found(Eggs.Circumnavigator);
+
         return MoveAsync(1);
     }
 
     private Task PreviousAsync()
     {
         portShots++;
+        Log.Fired();
         return MoveAsync(-1);
     }
 
@@ -175,12 +194,15 @@ public partial class JokeDeck
         ? Task.CompletedTask
         : IndexChanged.InvokeAsync((Index + step + Jokes.Count) % Jokes.Count);
 
-    private Task OnKeyDownAsync(KeyboardEventArgs e) => e.Key switch
+    private Task OnKeyDownAsync(KeyboardEventArgs e)
     {
-        "ArrowRight" => NextAsync(),
-        "ArrowLeft" => PreviousAsync(),
-        _ => Task.CompletedTask
-    };
+        if (e.Key is not ("ArrowRight" or "ArrowLeft"))
+            return Task.CompletedTask;
+
+        Log.Steered();
+
+        return e.Key == "ArrowRight" ? NextAsync() : PreviousAsync();
+    }
 
     private void OnTouchStart(TouchEventArgs e)
     {
@@ -223,6 +245,7 @@ public partial class JokeDeck
             }
 
             MyRatings[joke.Id] = stars;
+            Log.Rated(MyRatings.Count, stars);
 
             var position = Jokes.FindIndex(j => j.Id == joke.Id);
 

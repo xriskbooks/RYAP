@@ -1,10 +1,10 @@
 @* The ship: the joke is painted on its sail, the cannons bring in the next one. *@
 <div class="voyage" @onkeydown="OnKeyDownAsync">
     <div class="scene">
-        <img class="ship" src="images/ship.webp" width="1086" height="891"
+        <img class="ship" src="images/ship.webp" width="1086" height="891" @onclick="Log.TappedShip"
              alt="The captain at the wheel of his little ship, sailing the waves" />
         @* The flag, lifted out of the picture so it can flutter at the masthead. *@
-        <img class="flag" src="images/flag.webp" width="147" height="79" alt="" />
+        <img class="flag" src="images/flag.webp" width="147" height="79" alt="" @onclick="Log.PokedFlag" />
         <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
             <filter id="flag-ripple" x="-5%" y="-25%" width="110%" height="150%">
                 <feTurbulence type="turbulence" baseFrequency="0.025 0.07" numOctaves="1" seed="4" result="wind">

@@ -10,4 +10,7 @@ builder.Services.AddHttpClient<IJokeService, HttpJokeService>(client =>
 builder.Services.AddHttpClient<IContactService, HttpContactService>(client =>
     client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress));
 
+// The captain's log, kept in the browser.
+builder.Services.AddScoped<LogBook>();
+
 await builder.Build().RunAsync();

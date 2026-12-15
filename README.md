@@ -52,6 +52,24 @@ keep the scores honest:
   keyed hash of the address, never the address itself.
 - A rate limit per address (`Ratings:PermitLimit` per `Ratings:WindowMinutes`: 60 per 10 minutes).
 
+So the site didn't open with every joke unrated, `0007_SeedSimulatedRatings.sql` gives each joke
+1-to-5 ratings from 499 simulated voters with different tastes (written by `tools/seed-ratings.cs`;
+their voter ids start `sim-`, so `DELETE FROM Ratings WHERE VoterId LIKE 'sim-%'` takes them away).
+The tests start without them.
+
+The list of jokes narrows by words, an exact rating band (an average that rounds to that many
+stars), the year added, and any number of tellers, listed by last name. Each joke shows its
+average with the count of votes, on the sail and in the list.
+
+### The captain's log and the easter eggs
+
+Every visitor has a captain's log (`Core/RYAP.Core/Voyage`): a doubloon for each joke they see, two
+for each they rate, and ten for each of 17 easter eggs hidden round the ship (secret keys, the
+flag, the cannons, the chest, words in the list's hunt and more; `Eggs.cs` lists them all, with
+clues). Doubloons buy ranks from Landlubber to Pirate legend, and each rank reveals another clue.
+The log lives in the browser's local storage (`ryap-log`, by `Services/LogBook.cs` and `site.js`)
+and never reaches the server.
+
 ### Contributions
 
 Jokes sent in through Contribute are saved as *Submitted* and stay hidden until the crew
