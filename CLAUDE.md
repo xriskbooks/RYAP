@@ -23,31 +23,36 @@ This app belongs to X-Risk Books, LLC. Its name in production is `ryap`.
 
 ## Hand-off
 
-Written on DESKTOP-NLMIRI5 on 2026-12-14, after the email redesign, a docs and leftovers sweep, and faint, evenly spaced battens on the email sail (PR #9).
+Written on DESKTOP-NLMIRI5 on 2026-12-15, after narrower filters, vote counts, simulated ratings, the easter eggs and captain's log (PR #10), and a share page per joke with link-preview pictures (PR #11). Both are merged and live.
 
 **Done:** ryouapirate.com runs in production on app-prod, moved off Azure on 2026-12-13.
 - The repo is in the xriskbooks organization. `main` requires a PR and the `test` check, and every push to `main` deploys. The deploy fails if `https://ryouapirate.com/alive` doesn't answer afterwards.
 - Caddy serves the site on 127.0.0.1:8102 (the port is published in the override file), and `www` redirects to the bare domain. `deploy/Caddyfile.example` copies production's site.
 - Both crew passwords are set; `/srv/ryap/set-crew-password.sh` (a copy is in `deploy/`) changes one without showing it.
-- Nightly backups go to Spaces bucket `xrb-ryap-prod` at 07:00 UTC; the first landed on 2026-12-14.
-- A DigitalOcean uptime check watches `/alive`.
-- The domain is registered at Cloudflare Registrar (moved from GoDaddy), auto-renewing, paid to 2029-05-01. DNS is at Cloudflare too.
-- A Cloudflare Email Routing catch-all forwards every address at the domain to Marie.
-- Peek on the crew sign-in shows the password only while held (PR #2).
-- Emails have plain and HTML parts. The HTML shows the captain beside the "R-You a pirate?" callout, with the wording on a sail that stretches to fit (PRs #3–#6, #8 and #9).
-  - The pictures travel inside the email as `cid:` attachments from `Core/RYAP.Web/Notifications/Images`. The faint, evenly spaced battens are a background from the site (`/email/sail-canvas.png`); Outlook and several phone apps never draw backgrounds, and there the sail is plain canvas, which the flat sail ends still meet.
-  - The sail pieces were drawn from the site's `Spar` and `SailCloth` SVG and rendered to PNG with headless Edge. They're palette PNGs and the JPEGs are quality 6, so an email is about 100 KB. The SVG sources aren't in the repo.
-  - Live Contact page tests on 2026-12-14 reached the inbox, not spam; the last, after PR #9, showed the faint battens in Gmail on the web.
-- The workflows use Node 24 actions (checkout v7, setup-dotnet v6), with no deprecation warnings (PR #6).
-- The docs were checked against the code, and unused leftovers dropped (PR #7).
+- Nightly backups go to Spaces bucket `xrb-ryap-prod` at 07:00 UTC. A DigitalOcean uptime check watches `/alive`.
+- The domain is at Cloudflare Registrar, auto-renewing, paid to 2029-05-01, with DNS and an Email Routing catch-all to Marie there too. `ryap.com` was checked on 2026-12-15: it's taken (registered since 2006, to 2036), so nothing was bought.
+- Emails have plain and HTML parts, with the captain, the callout and a stretching sail; their pictures are `cid:` attachments from `Core/RYAP.Web/Notifications/Images` (PRs #3–#9).
+- PR #10:
+  - All jokes filters are exact bands (★★★☆☆, or walk the plank) plus a teller dropdown by last name with checkboxes; the crew's Jokes page has the same. Scores show `avg ★ (count)`, on the sail too.
+  - `0007_SeedSimulatedRatings.sql` added 2,603 simulated ratings to the 128 seeded jokes, from voters `sim-000`…`sim-498` with no network, made by `tools/seed-ratings.cs` (fixed seed, seven kinds of crowd). Its second statement gave a few middling votes to any approved joke still unrated when it ran; jokes approved since start unrated. Tests delete the `sim-%` ratings first.
+  - 17 easter eggs and a captain's log (`/log`): doubloons for jokes seen and rated and eggs found, 11 ranks, kept in the visitor's local storage (`ryap-log`), noted in Privacy and Cookies. The code is in `Core/RYAP.Core/Voyage` (not `Log`: `.gitignore` hides any `Log/` folder) and `LogBook` in the client.
+  - One contextual Help link in the footer: the crew handbook in crew quarters, visitors' help elsewhere.
+  - `docs/promotion-and-revenue.md`: ideas for promoting the site and low-effort ways to earn from it (Ko-fi and the like). None acted on yet.
+- PR #11:
+  - `/jokes/{id}` opens the deck at that joke, with Open Graph and Twitter card tags. **Share this joke** under the deck opens the share sheet or copies the link, and finds the 18th egg, "Message in a bottle".
+  - `/og/jokes/{id}.jpg` (approved jokes only) and `/og/site.jpg` are 1200×630 pictures painted by `Core/RYAP.Web/Sharing/JokeCardPainter.cs` with SkiaSharp: callout, captain and the setup on the sail, never the zinger. They're cached in memory, and the address carries a hash of the setup.
+  - The Dockerfile installs Comic Neue for them. The `test` check now builds the image and checks it paints a picture, so Docker problems show up before a merge.
+  - Checked live on 2026-12-15: `/jokes/38` has its tags and its picture.
 
-**Reproduce:** `dotnet run --project Aspire/AppHost/RYAP.AppHost.csproj` runs the site locally with Mailpit and Seq. Run the tests as above.
+**Reproduce:** `dotnet run --project Aspire/AppHost/RYAP.AppHost.csproj` runs the site locally with Mailpit and Seq. Run the tests as above (352 unit and 84 integration tests passed on 2026-12-15). Docker Desktop wasn't running on this machine, so the image was only built in CI.
 
 **Branches not merged:** none.
 
 **Local data:** the local SQLite database doesn't travel; production's is backed up nightly to `xrb-ryap-prod`.
 
 **Outstanding:**
+- Paste a joke link into a chat app or social site to see the preview there; nothing but the page's own tags has been checked yet.
+- Louis's call: which ideas from `docs/promotion-and-revenue.md` to try (a Ko-fi link would need an account he makes himself).
 - Louis gives Marie her password.
 - Azure goes when Louis deletes it, once his other apps are off it. Nothing of RYAP's still uses it.
 - Louis's call, from the docs sweep:
