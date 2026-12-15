@@ -61,10 +61,21 @@ The list of jokes narrows by words, an exact rating band (an average that rounds
 stars), the year added, and any number of tellers, listed by last name. Each joke shows its
 average with the count of votes, on the sail and in the list.
 
+### Sharing a joke
+
+Every approved joke has a page of its own, `/jokes/{id}`: the deck opened at that joke, with Open
+Graph tags so a link to it shows a picture in chats and feeds. **Share this joke**, under the
+deck, opens the device's share sheet or copies the link. The picture (`/og/jokes/{id}.jpg`, and
+`/og/site.jpg` for the home page) is painted on request by `Sharing/JokeCardPainter.cs` with
+SkiaSharp: the title bubble, the captain and the setup on the sail, never the zinger. Each is
+kept in memory, and its address carries a hash of the setup, so a fixed typo gets a fresh
+picture. In the image it's lettered in Comic Neue (installed by the Dockerfile); elsewhere in
+whatever hand the machine has. Pull requests build the image and check it paints one.
+
 ### The captain's log and the easter eggs
 
 Every visitor has a captain's log (`Core/RYAP.Core/Voyage`): a doubloon for each joke they see, two
-for each they rate, and ten for each of 17 easter eggs hidden round the ship (secret keys, the
+for each they rate, and ten for each of 18 easter eggs hidden round the ship (secret keys, the
 flag, the cannons, the chest, words in the list's hunt and more; `Eggs.cs` lists them all, with
 clues). Doubloons buy ranks from Landlubber to Pirate legend, and each rank reveals another clue.
 The log lives in the browser's local storage (`ryap-log`, by `Services/LogBook.cs` and `site.js`)

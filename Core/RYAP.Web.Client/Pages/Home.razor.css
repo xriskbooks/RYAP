@@ -267,3 +267,11 @@
         display: none;
     }
 }
+
+/* Says the share worked, or gives the link to copy by hand. */
+.shared {
+    display: block;
+    min-height: 1.4em;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+}

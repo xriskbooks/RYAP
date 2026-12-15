@@ -14,6 +14,12 @@ RUN dotnet publish Core/RYAP.Web/RYAP.Web.csproj -c Release -o /app
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
 
+# The link-preview pictures (Sharing/JokeCardPainter.cs) are lettered in Comic Neue, a free
+# hand-drawn face, through fontconfig.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fontconfig fonts-comic-neue \
+    && rm -rf /var/lib/apt/lists/*
+
 # The SQLite file lives on a volume so it survives redeploys.
 RUN mkdir /data && chown "$APP_UID" /data
 VOLUME /data

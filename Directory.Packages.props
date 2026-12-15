@@ -9,6 +9,8 @@
     <PackageVersion Include="MailKit" Version="5.1.0" />
     <PackageVersion Include="Serilog.AspNetCore" Version="11.0.1" />
     <PackageVersion Include="Serilog.Sinks.Seq" Version="9.2.0" />
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0" />
 
     <!-- Data -->
     <PackageVersion Include="AWSSDK.S3" Version="4.1.4.3" />

@@ -38,6 +38,7 @@ public static class Eggs
     public const string SeaLawyer = "sea-lawyer";
     public const string Helmsman = "helmsman";
     public const string SevenSeas = "seven-seas";
+    public const string Messenger = "messenger";
 
     /// <summary>Jokes to rate for <see cref="Critic"/>.</summary>
     public const int CriticRatings = 10;
@@ -96,6 +97,8 @@ public static class Eggs
             "Ye keep the night watch. The moon thanks ye.", EggEffect.Rock),
         new(SevenSeas, "Sailed the seven seas", "See every joke on the ship. Every last one.",
             "Every joke seen! Ye've sailed the seven seas.", EggEffect.Kraken),
+        new(Messenger, "Message in a bottle", "Pass a joke on: share one with a matey.",
+            "A joke shared be a joke doubled. Thank ye!", EggEffect.Parrot),
         new(PirateDay, "Talk Like a Pirate Day", "Come aboard on the nineteenth of September, the holiest day of the pirate year.",
             "Happy Talk Like a Pirate Day, matey! Arrr!", EggEffect.Coins)
     ];
