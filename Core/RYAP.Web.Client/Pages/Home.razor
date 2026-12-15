@@ -10,13 +10,34 @@
 @page "/help"
 @page "/crew-help"
 @page "/log"
+@page "/jokes/{JokeId:int}"
 @rendermode InteractiveWebAssembly
 @inject IJokeService JokeService
 @inject NavigationManager Navigation
 @inject LogBook Book
+@inject IJSRuntime JS
 @implements IDisposable
 
 <PageTitle>@PageTitle</PageTitle>
+
+@* What a link to this page shows in a chat or a feed: the joke's setup on the sail, never its zinger. *@
+<HeadContent>
+    <meta property="og:site_name" content="R-You A Pirate" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="@CardTitle" />
+    <meta property="og:description" content="@CardDescription" />
+    <meta property="og:url" content="@CardUrl" />
+    <meta property="og:image" content="@CardPicture" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="@JokeCards.Width" />
+    <meta property="og:image:height" content="@JokeCards.Height" />
+    <meta property="og:image:alt" content="@CardTitle" />
+    <meta name="twitter:card" content="summary_large_image" />
+    @if (Linked is not null)
+    {
+        <link rel="canonical" href="@CardUrl" />
+    }
+</HeadContent>
 
 @switch (modal)
 {
@@ -140,6 +161,20 @@
                 <SheetLink Class="link-button" Href="jokes" OnOpen="() => Open(Sheet.AllJokes)">See 'em all in a list</SheetLink>
                 <span class="divider" aria-hidden="true">&middot;</span>
                 <SheetLink Class="link-button" Href="log" OnOpen="() => Open(Sheet.Log)">Captain's log@(Book.Loaded ? $" ({Book.Log.Rank.Name})" : "")</SheetLink>
+                @if (Jokes.Count > 0)
+                {
+                    <span class="divider" aria-hidden="true">&middot;</span>
+                    @* Until the page is interactive it's a plain link to this joke's own page. *@
+                    @if (RendererInfo.IsInteractive)
+                    {
+                        <button type="button" class="link-button" @onclick="ShareAsync">Share this joke</button>
+                    }
+                    else
+                    {
+                        <a class="link-button" href="@JokeCards.Page(Jokes[Math.Clamp(index, 0, Jokes.Count - 1)].Id)">Share this joke</a>
+                    }
+                    <span class="shared" role="status">@shareNote</span>
+                }
             </p>
         }
     </section>
@@ -183,6 +218,28 @@
     [PersistentState]
     public Dictionary<int, int>? MyRatings { get; set; }
 
+    /// <summary>The joke a /jokes/{id} link opens on.</summary>
+    [Parameter]
+    public int? JokeId { get; set; }
+
+    private string? shareNote;
+    private int? openedAt;
+
+    // The joke this page's address names, if it's on the site.
+    private Joke? Linked => JokeId is { } id ? Jokes?.FirstOrDefault(j => j.Id == id) : null;
+
+    private string CardTitle => Linked?.Question ?? "R-You A Pirate?";
+
+    private string CardDescription => Linked is null
+        ? "A compendium of pirate jokes. How does a pirate go on vacation? Open the chest fer the zinger!"
+        : "Open the treasure chest fer the zinger, matey! Pirate jokes, one at a time on a ship's sail.";
+
+    private string CardUrl => Linked is { } joke ? Navigation.BaseUri + JokeCards.Page(joke.Id) : Navigation.BaseUri;
+
+    private string CardPicture => Navigation.BaseUri + (Linked is { } joke
+        ? JokeCards.Picture(joke.Id, joke.Question)
+        : JokeCards.SitePicture);
+
     private string PageTitle => modal switch
     {
         Sheet.About => "About - R-You A Pirate",
@@ -196,6 +253,7 @@
         Sheet.Help => "Help - R-You A Pirate",
         Sheet.CrewHelp => "Crew help - R-You A Pirate",
         Sheet.Log => "Captain's log - R-You A Pirate",
+        _ when Linked is { } joke => $"{joke.Question} - R-You A Pirate",
         _ => "R-You A Pirate"
     };
 
@@ -212,6 +270,24 @@
 
         Jokes ??= [.. await JokeService.GetShuffledJokesAsync(CancellationToken.None)];
         MyRatings ??= new(await JokeService.GetMyRatingsAsync(CancellationToken.None));
+
+        OpenLinked();
+    }
+
+    // A link to another joke's page, followed while this page is up, moves the deck there.
+    protected override void OnParametersSet()
+    {
+        if (Jokes is not null && JokeId != openedAt)
+            OpenLinked();
+    }
+
+    // /jokes/42 is the deck opened at that joke.
+    private void OpenLinked()
+    {
+        openedAt = JokeId;
+
+        if (Linked is { } linked)
+            index = Jokes!.IndexOf(linked);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -280,6 +356,48 @@
     });
 
     private void OnLogChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // The phone's own share sheet where there is one, otherwise the link copied to the clipboard.
+    private async Task ShareAsync()
+    {
+        if (Jokes is not { Count: > 0 })
+            return;
+
+        var joke = Jokes[Math.Clamp(index, 0, Jokes.Count - 1)];
+        var url = Navigation.BaseUri + JokeCards.Page(joke.Id);
+        string outcome;
+
+        try
+        {
+            outcome = await JS.InvokeAsync<string>("ryap.share", "R-You A Pirate?", $"{joke.Question} Open the chest fer the zinger:", url);
+        }
+        catch (JSException)
+        {
+            outcome = "failed";
+        }
+
+        shareNote = outcome switch
+        {
+            "shared" => "Passed on. Thank ye!",
+            "copied" => "Link copied. Paste it to yer mateys!",
+            "cancelled" => null,
+            _ => $"Copy this link: {url}"
+        };
+
+        if (outcome is "shared" or "copied")
+            Book.Found(Eggs.Messenger);
+
+        // A link to copy by hand stays until the next share; thanks go after a moment.
+        if (outcome is not ("shared" or "copied"))
+            return;
+
+        var shown = shareNote;
+        StateHasChanged();
+        await Task.Delay(TimeSpan.FromSeconds(4));
+
+        if (ReferenceEquals(shareNote, shown))
+            shareNote = null;
+    }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {

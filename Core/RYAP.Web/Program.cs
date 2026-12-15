@@ -26,6 +26,7 @@ using RYAP.Web.Moderation;
 using RYAP.Web.Notifications;
 using RYAP.Web.Ratings;
 using RYAP.Web.Seen;
+using RYAP.Web.Sharing;
 using RYAP.Web.Tellers;
 using Serilog;
 using Serilog.Events;
@@ -82,6 +83,9 @@ builder.Services.AddSingleton<IValidator<RatingRequest>, RatingRequestValidator>
 builder.Services.AddSingleton<IValidator<ContactMessage>, ContactMessageValidator>();
 builder.Services.AddScoped<IJokeService, ServerJokeService>();
 builder.Services.AddScoped<RYAP.Web.Client.Services.LogBook>(); // Prerendering only: it wakes in the browser.
+
+// The link-preview pictures, painted once each.
+builder.Services.AddSingleton<CardCache>();
 
 // Email: Resend in production; locally, Aspire's Mailpit catches everything over SMTP.
 var smtp = SmtpConnection.Parse(builder.Configuration.GetConnectionString("mailpit"));
@@ -239,6 +243,7 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapJokeEndpoints();
 app.MapContactEndpoints();
+app.MapCardEndpoints();
 app.MapRazorComponents<App>()
     .AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(typeof(RYAP.Web.Client._Imports).Assembly);

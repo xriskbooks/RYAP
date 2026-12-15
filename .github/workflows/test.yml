@@ -17,3 +17,15 @@ jobs:
         run: dotnet build RYAP.slnx --configuration Release
       - name: Test
         run: dotnet test --solution RYAP.slnx --configuration Release --no-build
+      # The deploy builds this image; a pull request builds it too, so a broken Dockerfile shows here first.
+      - name: Build the image
+        run: docker build --tag ryap:check .
+      # In the image, the link-preview pictures need their native library and their font.
+      - name: Check the image paints link previews
+        run: |
+          docker run --rm --entrypoint fc-list ryap:check | grep -i "comic neue"
+          docker run --detach --name ryap-check --publish 8080:8080 ryap:check
+          for i in $(seq 1 30); do curl --silent --fail http://localhost:8080/alive > /dev/null && break; sleep 2; done
+          curl --silent --fail --output site.jpg http://localhost:8080/og/site.jpg
+          file site.jpg | grep -i "jpeg image data"
+          docker rm --force ryap-check
